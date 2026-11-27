@@ -37,8 +37,11 @@ section{padding:clamp(80px,12vw,160px) 0}
 
 /* HERO */
 .hero{position:relative;min-height:100svh;display:grid;place-items:center;padding:0;overflow:hidden;isolation:isolate}
-.hero-bg{position:absolute;inset:0;z-index:-2;pointer-events:none}
-.hero-bg iframe{position:absolute;top:50%;left:50%;width:max(100vw,177.78vh);height:max(56.25vw,100vh);transform:translate(-50%,-50%);border:0}
+.hero-bg{position:absolute;inset:0;z-index:-2;pointer-events:none;overflow:hidden;background:var(--bg) center/cover no-repeat}
+/* El video se agranda para que el título y el logo de YouTube queden fuera de la pantalla,
+   y aparece recién cuando ya está corriendo */
+.hero-bg iframe{position:absolute;top:50%;left:50%;width:max(100vw,177.78vh);height:max(56.25vw,100vh);transform:translate(-50%,-50%) scale(1.32);border:0;opacity:0;transition:opacity 1.4s var(--ease)}
+.hero-bg iframe.on{opacity:1}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at center,rgba(12,12,12,.35) 0%,rgba(12,12,12,.8) 70%),linear-gradient(to bottom,rgba(12,12,12,.2),var(--bg))}
 .hero-in{text-align:center;padding:120px 20px;display:flex;flex-direction:column;align-items:center;gap:28px}
 .hero-logo .logo{width:min(640px,86vw);height:auto;display:block;filter:drop-shadow(0 10px 40px rgba(0,0,0,.45))}
@@ -357,11 +360,13 @@ var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Hero: reel de fondo en loop y sin sonido */
 function renderHero() {
   $('heroLogo').innerHTML = logoSvg('#FD8611');
-  if (reduce) return;
   var id = C.reel || C.equipo[0].reel, f = el('iframe');
+  $('heroBg').style.backgroundImage = 'url(' + thumb(id, 'maxresdefault') + ')';
+  if (reduce) return;
   f.title = ''; f.tabIndex = -1;
   f.allow = 'autoplay; encrypted-media';
   f.src = yt(id, '&autoplay=1&mute=1&loop=1&playlist=' + id + '&controls=0&showinfo=0&playsinline=1&disablekb=1&iv_load_policy=3');
+  f.onload = function () { setTimeout(function () { f.classList.add('on'); }, 4000); };
   $('heroBg').appendChild(f);
 }
 
