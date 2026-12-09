@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -220,6 +221,31 @@ footer a{text-decoration:none}footer a:hover{color:var(--amb)}
   .c-grid,.f2{grid-template-columns:1fr}
 }
 @media (min-width:901px) and (max-width:1100px){.work{grid-column:span 6}.work.big{grid-column:span 12;aspect-ratio:16/8}}
+/* COTIZADOR */
+.cot-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center;margin-top:8px}
+.cot-feats{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:12px}
+.cot-feats li{display:flex;gap:12px;align-items:flex-start;color:var(--ink-2);font-size:17px}
+.cot-feats li::before{content:"";flex:none;width:8px;height:8px;margin-top:9px;border-radius:50%;background:var(--amb)}
+.cot-cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:32px}
+.cot-note{display:flex;gap:12px;align-items:flex-start;margin-top:22px;padding:16px 18px;border-radius:var(--r-s);border:1px solid var(--line-2);background:var(--bg-2);color:var(--ink-2);font-size:15px;max-width:520px}
+.cot-note b{color:var(--ink)}
+.cot-note svg{flex:none;color:var(--amb);margin-top:2px}
+.cot-sheet{position:relative;background:#fbfaf7;color:#1b1f24;border-radius:var(--r);padding:clamp(20px,3vw,32px);box-shadow:0 30px 80px rgba(0,0,0,.5);transform:rotate(-1.5deg);font-size:13px}
+.cot-sheet::after{content:"Gratis";position:absolute;top:-14px;right:22px;background:var(--amb);color:var(--amb-ink);font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;padding:7px 14px;border-radius:999px;transform:rotate(4deg)}
+.cs-hd{display:flex;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:3px solid var(--amb)}
+.cs-hd b{font-size:16px;font-weight:800}
+.cs-hd span{display:block;color:#6b665f;font-size:12px}
+.cs-box{border:1.5px solid var(--amb);border-radius:6px;padding:8px 12px;text-align:center;font-weight:800;font-size:12px;letter-spacing:.06em;white-space:nowrap}
+.cs-box span{font-weight:500;letter-spacing:0}
+.cs-sec{margin-top:14px;background:#fff1e0;padding:6px 10px;border-radius:4px;font-weight:700;font-size:12px;display:flex;justify-content:space-between}
+.cs-row{display:flex;justify-content:space-between;gap:12px;padding:7px 10px;border-bottom:1px solid #e6e2db}
+.cs-row span:last-child,.cs-tot span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cs-tot{margin:14px 0 0 auto;width:min(240px,100%);display:grid;gap:4px}
+.cs-tot div{display:flex;justify-content:space-between}
+.cs-tot .g{border-top:2px solid #1b1f24;padding-top:6px;font-weight:800;font-size:15px}
+#cotizador h2.display{font-size:clamp(44px,5.6vw,84px)!important}
+.cot-grid>*{min-width:0}
+@media (max-width:900px){.cot-grid{grid-template-columns:1fr}.cot-sheet{transform:none}}
 </style>
 </head>
 <body>
@@ -274,6 +300,44 @@ footer a{text-decoration:none}footer a:hover{color:var(--amb)}
     </div>
   </section>
 
+  <section id="cotizador">
+    <div class="wrap">
+      <div class="cot-grid">
+        <div class="rv">
+          <span class="eyebrow">Herramienta gratis</span>
+          <h2 class="display">Cotizador<br><em>audiovisual</em></h2>
+          <p class="sub">Lo hicimos para nuestra productora y ahora lo compartimos. Arma cotizaciones y órdenes de compra profesionales en minutos, con tu logo y tus tarifas.</p>
+          <ul class="cot-feats">
+            <li>Catálogo de ítems de preproducción, rodaje y postproducción, editable con tus precios.</li>
+            <li>IVA o retención de boleta de honorarios calculados automáticamente.</li>
+            <li>Órdenes de compra para freelancers, creadas desde una cotización.</li>
+            <li>Ficha de clientes y PDF listo para enviar, con tu marca.</li>
+            <li>Tus datos son privados: solo tú los ves.</li>
+          </ul>
+          <div class="cot-cta">
+            <a class="send" href="https://claude.ai/artifact/JH5FcaDvovwDEUuf8BMvoP" target="_blank" rel="noopener" style="text-decoration:none">Obtener el cotizador <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="cot-note">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+            <span><b>Necesitas una cuenta de Claude para usarlo.</b> El cotizador funciona dentro de Claude (claude.ai). Crear la cuenta es gratis y te permite guardar tus cotizaciones, clientes y logo.</span>
+          </div>
+        </div>
+        <div class="rv" aria-hidden="true">
+          <div class="cot-sheet">
+            <div class="cs-hd"><div><b>Tu Productora SpA</b><span>RUT 76.123.456-7 · Santiago</span></div><div class="cs-box">COTIZACIÓN<br><span>N.º 128</span></div></div>
+            <div class="cs-sec"><span>Rodaje · equipo humano</span><span>$680.000</span></div>
+            <div class="cs-row"><span>Director de fotografía · 2 jornadas</span><span>$500.000</span></div>
+            <div class="cs-row"><span>Sonidista · 1 jornada</span><span>$180.000</span></div>
+            <div class="cs-sec"><span>Postproducción</span><span>$420.000</span></div>
+            <div class="cs-row"><span>Montaje · 2 jornadas</span><span>$300.000</span></div>
+            <div class="cs-row"><span>Colorización · 1 jornada</span><span>$120.000</span></div>
+            <div class="cs-tot"><div><span>Neto</span><span>$1.100.000</span></div><div><span>IVA 19%</span><span>$209.000</span></div><div class="g"><span>Total</span><span>$1.309.000</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="contact" id="contacto">
     <div class="wrap">
       <div class="rv"><span class="eyebrow">Contacto</span><h2 class="display">Cuéntanos<br>tu <em>idea</em></h2>
@@ -320,7 +384,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--amb)}
 <footer>
   <div class="wrap">
     <span id="footLogo"></span>
-    <nav aria-label="Redes"><a id="fWsp" target="_blank" rel="noopener">WhatsApp</a><a id="fMail" target="_blank" rel="noopener">Correo</a><a id="fIg" target="_blank" rel="noopener">Instagram</a></nav>
+    <nav aria-label="Redes"><a href="#cotizador">Cotizador</a><a id="fWsp" target="_blank" rel="noopener">WhatsApp</a><a id="fMail" target="_blank" rel="noopener">Correo</a><a id="fIg" target="_blank" rel="noopener">Instagram</a></nav>
     <span>© <span id="yr"></span> Punto Papaya · Chile</span>
   </div>
 </footer>
@@ -682,3 +746,5 @@ render(CONTENIDO);
 
 </body>
 </html>
+
+</body></html>
