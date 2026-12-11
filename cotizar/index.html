@@ -1151,7 +1151,8 @@ const Store = {
   },
   async signIn(){
     if(/^PEGA_AQUI/.test(GOOGLE_CLIENT_ID)){ toast("Falta configurar el ID de Google en el archivo"); return; }
-    if(!this.gsiReady()){ toast("Cargando Google… intenta en un segundo"); return; }
+    const hasTok=!!(this.token&&Date.now()<this.tokenExp);
+    if(!hasTok&&!this.gsiReady()){ toast("Cargando Google… intenta en un segundo"); return; }
     if(!(this.token&&Date.now()<this.tokenExp)){ try{ await this.getToken(prefGet("gEmail","")?"":"select_account"); }catch(_){ toast("No se pudo entrar con Google"); return; } }
     banner("Cargando tus datos desde Google Drive…");
     try{
