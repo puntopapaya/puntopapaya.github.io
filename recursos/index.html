@@ -81,15 +81,15 @@ footer{margin-top:clamp(80px,10vw,140px);display:flex;flex-wrap:wrap;gap:14px 28
 <div class="intro"><p>Las hicimos para trabajar más cómodos en la productora. Ahora las puedes descargar y usar tú también.</p><a class="boton" href="#apps">Ver las apps</a></div></div></header>
 <nav class="dock" aria-label="Apps"><a href="#limpiecito" aria-label="Ver Limpiecito"><img src="img/limpiecito-icono.png" width="192" height="192" alt=""><span>Limpiecito</span></a><a href="#x-mac" aria-label="Ver x-mac"><img src="img/x-mac-icono.png" width="192" height="192" alt=""><span>x-mac</span></a><a href="#bajadito" aria-label="Ver Bajadito"><img src="img/bajadito-icono.png" width="192" height="192" alt=""><span>Bajadito</span></a></nav>
 <main><div class="caja" id="apps"><article class="app" id="limpiecito">
-<div class="cine"><video src="video/limpiecito.mp4" poster="video/limpiecito.jpg" width="1280" height="720" muted loop playsinline preload="none" aria-label="Video que muestra cómo funciona Limpiecito"></video><button type="button" class="pausa" aria-label="Reproducir video"></button></div>
+<div class="cine"><video src="video/limpiecito.mp4#t=1.8" poster="video/limpiecito.jpg?2" width="1280" height="720" muted loop playsinline preload="none" aria-label="Video que muestra cómo funciona Limpiecito"></video><button type="button" class="pausa" aria-label="Reproducir video"></button></div>
 <div class="ficha"><h2><img class="nombre" src="img/limpiecito-nombre.png" alt="Limpiecito"></h2><p class="bajada">Limpia tu Mac y recupera espacio</p><p>Busca lo que ocupa espacio sin que lo notes y te lo muestra ordenado. Tú decides qué se va.</p></div>
 <div class="detalle"><ul><li>Borra cachés de Premiere, After Effects y DaVinci Resolve, también en discos externos.</li><li>Encuentra duplicados, archivos de más de 500 MB y descargas de hace más de 90 días.</li><li>Desinstala apps junto con los restos que dejan.</li></ul><p class="ojo"><strong>Ojo:</strong> Lo que borras pasa primero por la papelera, pero vaciarla es definitivo. Revisa la lista antes de confirmar.</p>
 <div class="bajar" data-app="limpiecito"><a class="boton" aria-disabled="true">Consultando versión</a><p class="dato" aria-live="polite">&nbsp;</p></div></div></article><article class="app" id="x-mac">
-<div class="cine"><video src="video/x-mac.mp4" poster="video/x-mac.jpg" width="1280" height="720" muted loop playsinline preload="none" aria-label="Video que muestra cómo funciona x-mac"></video><button type="button" class="pausa" aria-label="Reproducir video"></button></div>
+<div class="cine"><video src="video/x-mac.mp4#t=1.8" poster="video/x-mac.jpg?2" width="1280" height="720" muted loop playsinline preload="none" aria-label="Video que muestra cómo funciona x-mac"></video><button type="button" class="pausa" aria-label="Reproducir video"></button></div>
 <div class="ficha"><h2><img class="nombre" src="img/x-mac-nombre.png" alt="x-mac"></h2><p class="bajada">Corta y mueve archivos con ⌘X y ⌘V</p><p>El atajo que falta en Finder. Cortas un archivo, abres la carpeta de destino y lo pegas ahí.</p></div>
 <div class="detalle"><ul><li>Se abre sola al iniciar sesión y queda en la barra de menú.</li><li>El archivo no se mueve hasta que lo pegas.</li><li>Cuando renombras o buscas, el atajo sigue funcionando con el texto.</li></ul><p class="ojo"><strong>Ojo:</strong> Si copias otra cosa antes de pegar, el corte se cancela y el archivo queda donde estaba.</p>
 <div class="bajar" data-app="x-mac"><a class="boton" aria-disabled="true">Consultando versión</a><p class="dato" aria-live="polite">&nbsp;</p></div></div></article><article class="app" id="bajadito">
-<div class="cine"><video src="video/bajadito.mp4" poster="video/bajadito.jpg" width="1280" height="720" muted loop playsinline preload="none" aria-label="Video que muestra cómo funciona Bajadito"></video><button type="button" class="pausa" aria-label="Reproducir video"></button></div>
+<div class="cine"><video src="video/bajadito.mp4#t=1.8" poster="video/bajadito.jpg?2" width="1280" height="720" muted loop playsinline preload="none" aria-label="Video que muestra cómo funciona Bajadito"></video><button type="button" class="pausa" aria-label="Reproducir video"></button></div>
 <div class="ficha"><h2><img class="nombre" src="img/bajadito-nombre.png" alt="Bajadito"></h2><p class="bajada">Descarga videos y audio para ver o editar</p><p>Pegas un enlace, eliges el formato y el archivo queda en tu carpeta, listo para el montaje.</p></div>
 <div class="detalle"><ul><li>Guarda en MP4, ProRes 422, MP3 o WAV.</li><li>Baja hasta tres videos a la vez y acepta listas completas.</li><li>Trae subtítulos en español e inglés cuando el video los tiene.</li></ul><p class="ojo"><strong>Ojo:</strong> Descarga solo material tuyo o que tengas permiso de usar. Los videos con DRM no se pueden bajar.</p>
 <div class="bajar" data-app="bajadito"><a class="boton" aria-disabled="true">Consultando versión</a><p class="dato" aria-live="polite">&nbsp;</p></div></div></article></div>
@@ -138,7 +138,7 @@ async function versiones(a){
   }catch{return m?m.lista:null}
 }
 // De la descripción del Release se muestra lo que cambió, sin las instrucciones de descarga.
-const resumen=t=>t.replace(/\r/g,'').split(/\n\s*\n/).map(p=>p.trim()).filter(p=>p&&!/^(descarga |¿te sirvió)/i.test(p)).slice(0,4).join('\n\n').replace(/^#+\s*/gm,'').replace(/\*\*/g,'').replace(/^[-*]\s+/gm,'• ');
+const resumen=t=>t.replace(/\r/g,'').split(/\n\s*\n/).map(p=>p.trim()).filter(p=>p&&!/^(descarga \S+\.dmg|¿te sirvió)/i.test(p)).slice(0,4).join('\n\n').replace(/^#+\s*/gm,'').replace(/\*\*/g,'').replace(/^[-*]\s+/gm,'• ');
 function pintarBoton(a,l){
   const c=document.querySelector(`[data-app="${a.id}"]`),b=c.querySelector('a'),d=c.querySelector('p');
   const directo=`https://github.com/${a.repo}/releases/latest/download/${a.dmg}`;
@@ -157,7 +157,9 @@ function pintarBoton(a,l){
 })();
 // Los videos corren solo cuando están a la vista. Si la persona pausa uno, se respeta.
 const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const vista=!quieto&&'IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(!e.isIntersecting)v.pause();else if(!v.dataset.pausado)v.play().catch(()=>{})}),{threshold:.45}):null;
+const vista=!quieto&&'IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(!e.isIntersecting)v.pause();else if(!v.dataset.pausado)v.play().catch(()=>{})}),{threshold:.4}):null;
+// Se descargan apenas termina de cargar la página, para que ya estén listos al llegar a ellos. Con ahorro de datos, solo al verlos.
+if(!navigator.connection?.saveData)addEventListener('load',()=>document.querySelectorAll('video').forEach(v=>{v.preload='auto';if(v.paused&&!v.readyState)v.load()}));
 document.querySelectorAll('.cine').forEach(c=>{
   const v=c.querySelector('video'),b=c.querySelector('button');
   b.onclick=()=>{if(v.paused){delete v.dataset.pausado;v.play()}else{v.dataset.pausado=1;v.pause()}};
