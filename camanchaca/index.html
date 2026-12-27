@@ -1,70 +1,186 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>Camanchaca, Iquique en 3D</title>
-<meta name="description" content="Roba las llaves en la tocata de la Plaza Prat, corre por el Paseo Baquedano y arranca de los pacos por la costanera de Iquique, en 3D.">
-<meta property="og:title" content="Camanchaca, Iquique en 3D"><meta property="og:description" content="Roba las llaves en la tocata de la Plaza Prat, corre por el Paseo Baquedano y arranca de los pacos por la costanera de Iquique, en 3D."><meta property="og:url" content="https://puntopapaya.com/camanchaca/">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500..900&display=swap">
-<style>
-:root{--n:#17110f;--sol:#ffd04a;--rojo:#d8391f;--cl:#fff6e4;--tit:Montserrat,"Avenir Next",system-ui,sans-serif;--con:var(--tit);--tx:var(--tit)}
-*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%;overflow:hidden;background:var(--n);color:var(--cl);font:500 15.5px/1.45 var(--tx);-webkit-text-size-adjust:100%;user-select:none;-webkit-user-select:none}
-[hidden]{display:none!important}canvas#vista{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
-h1,h2{font-family:var(--tit);font-weight:900;line-height:1;letter-spacing:-.035em;margin:0}.num{font-family:var(--con);font-weight:700;font-variant-numeric:tabular-nums}a{color:var(--sol)}
-button{font:700 15.4px/1.1 var(--con);color:var(--cl);cursor:pointer;min-height:46px;padding:10px 20px;border:2px solid #fff6e44d;border-radius:4px;background:#17110fd9;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-button:hover{border-color:var(--sol)}button:focus-visible{outline:3px solid var(--sol);outline-offset:3px}button:disabled{opacity:.7;cursor:default}
-.pri,#jugar{background:var(--sol);border-color:var(--sol);color:var(--n)}.pri:hover,#jugar:hover{background:#ffe08a}
-input[type=range]{accent-color:var(--sol)}
-#inicio{--b:clamp(26px,7.5vh,76px);position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(var(--b) + 12px) clamp(20px,4.5vw,64px) calc(var(--b) + 14px);background:linear-gradient(#000 var(--b),#0000 0,#0000 calc(100% - var(--b)),#000 0),linear-gradient(78deg,#0b0706d9,#0b070699 32%,#0000 62%);z-index:5;overflow:auto}#inicio>details{position:absolute;left:clamp(20px,4.5vw,64px);right:20px;bottom:calc((var(--b) - 34px)/2)}#inicio>details[open]{bottom:0;padding:14px 0;background:#000;z-index:2}
-#inicio h1{font-size:clamp(38px,min(6vw,10vh),84px);color:var(--sol);text-shadow:0 2px 34px #000b;letter-spacing:-.045em}#inicio p{max-width:44ch;margin:14px 0 18px;font-size:clamp(15px,1.6vw,18px);text-shadow:0 1px 8px #000;text-wrap:pretty}
-#jugar{font:900 22px/1 var(--tit);padding:18px 38px}#record{font:700 16.2px var(--con);color:var(--sol);align-self:center}#elige{margin:auto 0 12px;font:700 17.8px/1 var(--con);text-shadow:0 1px 8px #000}#elenco{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:0 0 20px 10px;max-width:min(700px,50vw)}#elenco button{position:relative;aspect-ratio:4/5;padding:0;overflow:hidden;background:#1c1a1d;border:2px solid #fff4;border-radius:0;transform:skewX(-7deg);transition:transform .16s,border-color .16s}#elenco i{position:absolute;inset:0 -12%;transform:skewX(7deg);filter:grayscale(.55) brightness(.72);transition:filter .16s}#elenco b,#elenco span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#elenco button:hover i,#elenco [aria-pressed=true] i{filter:none}#elenco [aria-pressed=true]{border-color:var(--sol);outline:3px solid var(--sol);transform:skewX(-7deg) scale(1.09);z-index:1}#carta{position:absolute;right:5vw;top:calc(var(--b) + 24px);bottom:calc(var(--b) + 24px);width:min(37vw,72vh);display:flex;gap:10px;pointer-events:none}#carta div{flex:1;min-width:0;overflow:hidden;transform:skewX(-5deg);border:3px solid var(--cl);box-shadow:0 18px 60px #000b;background:#1c1a1d;position:relative;animation:entra .3s cubic-bezier(.2,.8,.2,1)}#carta div:after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 52%,#0b0706e6 92%)}#carta i{position:absolute;inset:0 -9%;transform:skewX(5deg)}#carta img,#elenco img{position:absolute;max-width:none}@keyframes entra{from{opacity:0;transform:translateX(50px) skewX(-5deg)}}#ficha{position:absolute;right:0;bottom:calc(var(--b) + 26px);width:47vw;text-align:center;pointer-events:none;text-shadow:0 3px 26px #000,0 1px 3px #000}#ficha b{display:block;font:900 clamp(28px,3.9vw,58px)/1 var(--tit);letter-spacing:-.035em;color:var(--cl);text-wrap:balance}#ficha span{display:block;margin-top:10px;font:700 clamp(14.6px,1.7vw,19.4px)/1.1 var(--con);color:var(--sol)}.ops{display:flex;flex-wrap:wrap;gap:0 28px;max-width:54vw}#barra{height:5px;max-width:420px;background:#fff3;margin-bottom:18px}#jugar:not(:disabled){animation:none}#barra:has(+.bs #jugar:not(:disabled)){visibility:hidden;height:0;margin:0}#barra i{display:block;height:100%;width:0;background:var(--sol);transition:width .3s}#inicio summary{cursor:pointer;font-size:12.5px;margin-top:14px;color:#e6dac8;width:max-content;padding:6px 0}#inicio small{display:block;margin-top:4px;font-size:12.5px;line-height:1.35;color:#d8cdbd;max-width:130ch}.bs{display:flex;flex-wrap:wrap;gap:12px}
-#hud{position:fixed;inset:0;pointer-events:none;z-index:2;text-shadow:0 1px 3px #000c,0 2px 12px #0009}#hud>*{position:absolute}#hud button,#radio{pointer-events:auto}
-#lugar{left:20px;top:14px}#lugar b{display:block;font:700 20.2px/1.05 var(--con)}#lugar span{font-size:12.5px}#menu{left:18px;top:70px;min-height:40px;padding:6px 15px;text-shadow:none}
-#centro{left:50%;top:14px;transform:translateX(-50%);width:min(520px,44vw);text-align:center}#obj b{display:block;font:700 21.9px/1.1 var(--con);text-wrap:balance}#obj span{font-size:13px}
-#estrellas{font-size:29px;line-height:1;letter-spacing:3px;margin-bottom:5px}#estrellas i{font-style:normal;color:#0006}#estrellas .si{color:var(--sol);animation:busca .7s infinite alternate}@keyframes busca{to{color:#ff5a3c}}
-#avance{position:relative;height:7px;margin:11px 0 0;background:#0009;border:1px solid #fff6}#avance i{position:absolute;left:0;top:0;bottom:0;background:var(--sol)}#avance u{position:absolute;top:-3px;width:3px;height:11px;margin-left:-1px;background:#fff}#avance u.bar{background:var(--rojo)}#avance b{position:absolute;top:-6px;width:17px;height:17px;margin-left:-8px;border-radius:50%;background:var(--rojo);border:3px solid #fff}
-#pts{right:22px;top:80px;font-size:29px;color:var(--sol)}#logros{right:22px;top:124px;text-align:right;font:700 17px/1.25 var(--con);color:#fff}#logros div{animation:sube 1.5s both}@keyframes sube{0%{opacity:0;translate:0 14px}15%,70%{opacity:1;translate:0}100%{opacity:0;translate:0 -12px}}
-#barras{right:22px;bottom:104px;width:250px;display:grid;gap:9px}.bv span{font:700 14.6px var(--con)}.bv div{height:13px;background:#000a;border:2px solid #fff9;margin-top:2px}.bv i{display:block;height:100%;width:0}
-#vel{right:22px;bottom:14px;text-align:right;font:700 16.2px var(--con)}#vel .num{font-size:62px;letter-spacing:-.05em;line-height:.95;color:#fff}
-#mini{left:16px;bottom:16px;width:214px;height:214px;filter:drop-shadow(0 6px 14px #0009)}#mini canvas{width:100%;height:100%;display:block}
-#aviso{left:50%;bottom:92px;transform:translateX(-50%);padding:10px 20px;background:#17110fd9;border-left:0;border-radius:4px;font-weight:600;font-size:14.6px;text-align:center;width:max-content;max-width:min(560px,calc(100vw - 680px));text-wrap:balance;text-shadow:none}
-#rojo{inset:0;opacity:0;box-shadow:inset 0 0 150px 40px #ff1a00;transition:opacity .12s}.tiembla{animation:tiembla .28s}@keyframes tiembla{25%{translate:-7px 4px}50%{translate:6px -5px}75%{translate:-4px 2px}}
-#radio{right:20px;top:14px;display:flex;align-items:center;gap:9px;padding:6px 8px;background:#17110fd9;border-radius:4px;text-shadow:none}#radio img{width:42px;height:42px}#radio b{display:block;font:700 13.8px/1.15 var(--con);white-space:nowrap}#radio span{font-size:12.5px;display:none}#radio.grande span{display:block}#radio .c{display:flex;gap:5px;align-items:center}#radio button{min-width:38px;min-height:38px;padding:0;display:grid;place-items:center}#radio svg{width:13px;height:13px;fill:currentColor}#radio input{width:70px;display:none}#radio:hover input{display:block}
-#tactil{display:none}
-.modal{position:fixed;inset:0;background:#17110fc7;z-index:6;display:grid;place-items:center;padding:16px;overflow:auto}.modal>div{width:min(620px,100%);padding:30px 34px 32px;background:#241a16;border-radius:6px;border-top:9px solid var(--sol)}.modal h2{font-size:clamp(31px,6vw,50px);color:var(--sol)}.modal p{margin:14px 0 18px;font-size:16px;text-wrap:pretty}.modal.mal>div{border-color:var(--rojo);animation:cae .3s ease-out}.modal.mal h2{color:#ff7a5c}@keyframes cae{from{translate:0 -34px;opacity:0}}
-dl{margin:0 0 24px;display:grid;gap:2px}dl div{display:flex;justify-content:space-between;gap:20px;padding:9px 0;border-bottom:1px solid #fff3}dt{color:#e0d2bf}dd{margin:0;font:700 17.8px/1.1 var(--con);text-align:right}
-#modal label{display:flex;gap:14px;align-items:center;margin:8px 0 18px}#modal label input[type=range]{flex:1}table{border-collapse:collapse;width:100%;margin:14px 0 20px;font-size:13px}td{padding:6px 0;border-bottom:1px solid #fff2;vertical-align:top}td:first-child{font:700 14.6px/1.3 var(--con);color:var(--sol);width:38%;padding-right:12px}
-#mus{margin:0 0 20px}#mus>.bs button,.modos button{flex:1}.modos{margin:0 0 16px}#mus [aria-pressed=true],.modos [aria-pressed=true]{background:var(--sol);border-color:var(--sol);color:var(--n)}#temas{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}#temas button{min-height:40px;padding:6px 13px;font-size:13.8px;border-width:1px}#propia p{margin:12px 0!important;font-size:13.8px!important}#inicio .mus{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px;font:700 14.6px var(--con)}#inicio .mus button{min-height:42px;padding:6px 14px;font-size:13.8px;border-width:1px}#inicio .mus [aria-pressed=true]{background:var(--sol);border-color:var(--sol);color:var(--n)}
-#caida{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;background:#17110ff5;text-align:center}#caida p{margin:0;font-size:22px;max-width:28ch}
-#gira{display:none}
-@media(max-width:700px){#inicio .ops .mus{gap:5px;flex-wrap:nowrap;font-size:12px}#inicio .ops .mus button{padding:6px 8px;font-size:12px;white-space:nowrap}#modal .modos button{padding:10px 6px;font-size:13px}#inicio{background:linear-gradient(#000 var(--b),#0000 0,#0000 calc(100% - var(--b)),#000 0),linear-gradient(#0000 45%,#0b0706d9 68%)}#inicio p,#elige{display:none}#carta{position:relative;right:auto;top:auto;bottom:auto;width:auto;flex:1 1 200px;min-height:150px;margin:12px 14px 0}#ficha{position:relative;width:auto;margin:-62px 0 16px;bottom:auto}#ficha b{font-size:clamp(28px,9vw,40px)}#ficha span{margin-top:6px}#elenco{max-width:none;gap:6px;margin:0 6px 16px}.ops{max-width:none}.ops .mus{margin-bottom:10px!important}#inicio h1{text-align:center}#jugar{font-size:21px;padding:16px 26px}}@media(max-width:1000px){#aviso{bottom:246px;max-width:calc(100vw - 32px)}#centro{width:min(430px,46vw)}#obj b{font-size:18.6px}}
-@media(pointer:coarse),(max-width:700px){#radio{top:12px;right:12px;padding:0;background:none}#radio img,#radio .t,#radio input,#radio:hover input{display:none}#lugar span{display:none}#lugar b{font-size:12px;width:27vw;line-height:1.15;max-height:28px;overflow:hidden}#obj span{display:none}#lugar{left:14px;top:12px}#menu{left:12px;top:44px}#pts{right:14px;top:58px;font-size:27px}#logros{right:14px;top:92px;font-size:14.6px}#mini{left:12px;top:92px;bottom:auto;width:112px;height:112px}#barras{right:14px;bottom:auto;top:178px;width:132px}.bv span{font-size:12.5px}.bv div{height:10px}#vel{right:14px;bottom:auto;top:262px;font-size:12.5px}#vel .num{font-size:34px;display:block}#centro{top:10px;width:46vw}#estrellas{font-size:20px}#obj b{font-size:15.4px}#obj span{font-size:12.5px}#aviso{bottom:238px;font-size:13px;padding:8px 14px}.modal>div{padding:22px 20px}.modal p{font-size:15px}}
-@media(pointer:coarse){#tactil{display:block;inset:0}.tec{display:none}
-#joy{position:absolute;left:22px;bottom:max(30px,env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:#17110f80;border:2px solid #fff9;pointer-events:auto;touch-action:none}#joy i{position:absolute;left:38px;top:38px;width:50px;height:50px;border-radius:50%;background:var(--sol)}
-#bot{position:absolute;right:14px;bottom:max(24px,env(safe-area-inset-bottom));width:184px;height:184px}#bot button{position:absolute;width:74px;height:74px;min-height:0;padding:0;border-radius:50%;font-size:13.8px;text-shadow:none}#bot [data-k=Space]{right:0;bottom:0;width:92px;height:92px}#bot [data-k=ShiftLeft]{right:102px;bottom:0;border-color:var(--sol)}#bot [data-k=KeyV]{right:88px;bottom:82px}#bot [data-k=KeyE]{right:2px;bottom:102px}#bot button[aria-pressed=true],#bot .late{background:var(--sol);color:var(--n)}}
-@media(pointer:coarse) and (max-height:480px){#aviso{bottom:12px;max-width:44vw}#barras{top:auto;bottom:206px}#vel{top:auto;right:214px;bottom:20px}#mini{top:88px;width:96px;height:96px}}
-@media(max-height:480px) and (min-width:701px){#inicio{--b:0px;padding:12px 24px 10px}#inicio p,#elige{display:none}#inicio h1{font-size:32px;margin-bottom:8px}#elenco{margin:auto 0 12px 6px;max-width:min(400px,50vw)}#ficha{bottom:16px}#carta{top:12px;bottom:12px;width:min(36vw,86vh);right:6vw}#ficha b{font-size:30px}#jugar{font-size:19px;padding:11px 22px}#inicio .mus{margin-bottom:8px!important}#inicio .mus button{min-height:38px;padding:4px 11px}#inicio>details{left:46vw;right:auto;top:8px;bottom:auto}}@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
-</style></head><body>
-<canvas id="vista" tabindex="0" aria-label="Vista 3D de Iquique"></canvas>
-<div id="hud" hidden>
- <div id="rojo"></div>
- <div id="lugar"><b></b><span></span></div><button id="menu">Pausa</button>
- <div id="centro"><div id="estrellas" role="img"></div><div id="obj" aria-live="polite"><b></b><span></span></div><div id="avance" hidden></div></div>
- <section id="radio" aria-label="Música"><img src="musica/portada.jpg" alt=""><div class="t"><b></b><span>Lokos de Aka</span></div><div class="c"><button id="radPlay" aria-label="Reproducir música"></button><button id="radSig" aria-label="Canción siguiente"><svg viewBox="0 0 16 16"><path d="M1 2l9 6-9 6zM11 2h3v12h-3z"/></svg></button><input id="radVol" type="range" min="0" max="1" step=".05" aria-label="Volumen de la música"></div></section>
- <div id="pts" class="num">0</div><div id="logros"></div>
- <div id="barras"><div id="b1" class="bv" hidden><span></span><div><i></i></div></div><div id="b2" class="bv" hidden><span></span><div><i></i></div></div></div>
- <div id="vel" hidden><span class="num">0</span> km/h</div>
- <div id="mini"><canvas width="440" height="440" aria-label="Mapa cercano"></canvas></div>
- <div id="aviso" hidden></div>
- <div id="tactil"><div id="joy"><i></i></div><div id="bot"><button data-k="KeyE">Robar</button><button data-k="ShiftLeft">Correr</button><button data-k="Space">Saltar</button><button data-k="KeyV">Barrida</button></div></div>
-</div>
-<div id="cartel" class="modal" hidden role="alertdialog"><div><h2></h2><p></p><dl></dl><div class="bs"></div></div></div>
-<div id="modal" class="modal" hidden role="dialog" aria-label="Pausa"><div><h2>Pausa</h2>
-<table class="tec"><tr><td>W A S D o flechas</td><td>Moverte y manejar</td></tr><tr><td>E</td><td>Mantener para sacar las llaves</td></tr><tr><td>Mayúsculas</td><td>Correr a pie, turbo en el auto</td></tr><tr><td>Espacio</td><td>Saltar a pie, derrapar en el auto</td></tr><tr><td>V</td><td>Barrida para esquivar a los pacos</td></tr><tr><td>R</td><td>Volver a la pista si quedas trabado</td></tr></table>
-<div class="bs modos" role="group" aria-label="Momento del día"><button data-modo="dia">Día despejado</button><button data-modo="sunset">Sunset</button><button data-modo="noche">Noche</button></div>
-<label>Música <input id="volM" type="range" min="0" max="1" step=".05"></label>
-<div id="mus"><div class="bs" role="group" aria-label="Qué música suena"><button class="mBanda">Lokos de Aka</button><button class="mPropia">Mi música</button></div><div id="temas"></div><div id="propia" hidden><p>Deja tu música sonando en tu app y sigue jugando. El juego solo pone los efectos.</p></div></div>
-<div class="bs"><button id="seguir" class="pri">Seguir jugando</button><button id="deNuevo">Empezar de nuevo</button></div></div></div>
-<div id="caida" hidden role="alert"><p>El teléfono se quedó sin memoria. Vuelve a abrir el juego y cargará una versión más liviana.</p><button class="pri" onclick="try{localStorage.setItem('camanchaca-fuerza',1)}catch(e){}location.reload()">Volver a abrir</button></div>
-<div id="inicio"><h1>Camanchaca</h1><p>Aprovecha la tocata: róbale el Demio, corre por Baquedano y arranca de los pacos hasta Bajo Molle.</p><div id="carta" aria-hidden="true"></div><div id="ficha" aria-live="polite"><b></b><span></span></div><h2 id="elige">Elige tu personaje</h2><div id="elenco" role="group" aria-label="Elige tu personaje"><button aria-pressed="false"><b>El ladrón</b><span>Llama menos la atención</span></button><button aria-pressed="false"><b>El Ekeko</b><span>Aguanta más corriendo</span></button><button aria-pressed="false"><b>Jorge Soria</b><span>El exalcalde</span></button><button aria-pressed="false"><b>Fulvio Rossi</b><span>El exsenador</span></button><button aria-pressed="false"><b>Martín Vargas</b><span>El exboxeador</span></button><button aria-pressed="false"><b>Pato Carrión</b><span>Boxeador, guantes negros</span></button><button aria-pressed="false"><b>Chay Carrión</b><span>Boxeador, guantes azules</span></button></div><div class="ops"><div class="mus" role="group" aria-label="Momento del día"><span>Modo</span><button data-modo="dia">Día despejado</button><button data-modo="sunset">Sunset</button><button data-modo="noche">Noche</button></div><div class="mus" role="group" aria-label="Qué música suena"><span>Música</span><button class="mBanda">Lokos de Aka</button><button class="mPropia">Mi música, en otra app</button></div></div><div id="barra"><i></i></div><div class="bs"><button id="jugar" disabled>Cargando la ciudad</button><span id="record"></span></div>
-<details><summary>Créditos</summary><small>Juego original. Música: Lokos de Aka. Los personajes son dibujos en broma y la historia es ficción. Edificios y alturas: Google Open Buildings y Microsoft vía <a href="https://overturemaps.org">Overture Maps</a> (CC BY 4.0, ODbL). Calles: Maestro de Calles e INE, Censo 2024. Relieve: Terrain Tiles (Mapzen, SRTM y otros). Satélite: contiene datos Copernicus Sentinel 2026. Las fachadas comunes son recreaciones, no fotografías. Los letreros y los autos están redibujados para el juego; los nombres pertenecen a sus dueños.</small></details></div>
-<script>function falla(){var n=0;try{n=+sessionStorage.getItem('intento')||0;sessionStorage.setItem('intento',n+1)}catch(e){n=9}if(n<3)setTimeout(function(){location.reload()},700);else document.getElementById('jugar').textContent='No se pudo cargar. Recarga la página'}</script>
-<script type="module" src="js/juego.js" onerror="falla()"></script></body></html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Camanchaca, Iquique en 3D</title>
+    <meta
+      name="claude:search"
+      content="Juego de acción en 3D ambientado en Iquique, Chile. Durante una tocata en la Plaza Prat hay que robar las llaves de un auto sin que te vean, correr por el Paseo Baquedano esquivando a la policía y escapar manejando por la costanera, de Cavancha a Bajo Molle. Tiene sigilo, corrida, persecución en auto, puntos, medallas y música de una banda iquiqueña. Se juega con teclado o en el teléfono."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500..900&display=swap"
+    />
+    <link rel="stylesheet" href="estilos/juego.css" />
+  </head>
+  <body>
+    <canvas id="vista" tabindex="0" aria-label="Vista 3D de Iquique"></canvas>
+    <div id="hud" hidden>
+      <div id="rojo"></div>
+      <div id="lugar"><b></b><span></span></div>
+      <button id="menu">Pausa</button>
+      <div id="centro">
+        <div id="estrellas" role="img"></div>
+        <div id="obj" aria-live="polite"><b></b><span></span></div>
+        <div id="avance" hidden></div>
+      </div>
+      <section id="radio" aria-label="Música">
+        <img src="musica/portada.jpg" alt="" />
+        <div class="t"><b></b><span>Lokos de Aka</span></div>
+        <div class="c">
+          <button id="radPlay" aria-label="Reproducir música"></button
+          ><button id="radSig" aria-label="Canción siguiente">
+            <svg viewBox="0 0 16 16"><path d="M1 2l9 6-9 6zM11 2h3v12h-3z" /></svg></button
+          ><input id="radVol" type="range" min="0" max="1" step=".05" aria-label="Volumen de la música" />
+        </div>
+      </section>
+      <div id="pts" class="num">0</div>
+      <div id="logros"></div>
+      <div id="barras">
+        <div id="b1" class="bv" hidden>
+          <span></span>
+          <div><i></i></div>
+        </div>
+        <div id="b2" class="bv" hidden>
+          <span></span>
+          <div><i></i></div>
+        </div>
+      </div>
+      <div id="vel" hidden><span class="num">0</span> km/h</div>
+      <div id="mini"><canvas width="440" height="440" aria-label="Mapa cercano"></canvas></div>
+      <div id="aviso" hidden></div>
+      <div id="tactil">
+        <div id="joy"><i></i></div>
+        <div id="bot">
+          <button data-k="KeyE">Robar</button><button data-k="ShiftLeft">Correr</button
+          ><button data-k="Space">Saltar</button><button data-k="KeyV">Barrida</button>
+        </div>
+      </div>
+    </div>
+    <div id="cartel" class="modal" hidden role="alertdialog">
+      <div>
+        <h2></h2>
+        <p></p>
+        <dl></dl>
+        <div class="bs"></div>
+      </div>
+    </div>
+    <div id="modal" class="modal" hidden role="dialog" aria-label="Pausa">
+      <div>
+        <h2>Pausa</h2>
+        <table class="tec">
+          <tr>
+            <td>W A S D o flechas</td>
+            <td>Moverte y manejar</td>
+          </tr>
+          <tr>
+            <td>E</td>
+            <td>Mantener para sacar las llaves</td>
+          </tr>
+          <tr>
+            <td>Mayúsculas</td>
+            <td>Correr a pie, turbo en el auto</td>
+          </tr>
+          <tr>
+            <td>Espacio</td>
+            <td>Saltar a pie, derrapar en el auto</td>
+          </tr>
+          <tr>
+            <td>V</td>
+            <td>Barrida para esquivar a los pacos</td>
+          </tr>
+          <tr>
+            <td>R</td>
+            <td>Volver a la pista si quedas trabado</td>
+          </tr>
+        </table>
+        <div class="bs modos" role="group" aria-label="Momento del día">
+          <button data-modo="dia">Día despejado</button><button data-modo="sunset">Sunset</button
+          ><button data-modo="noche">Noche</button>
+        </div>
+        <label>Música <input id="volM" type="range" min="0" max="1" step=".05" /></label>
+        <div id="mus">
+          <div class="bs" role="group" aria-label="Qué música suena">
+            <button class="mBanda">Lokos de Aka</button><button class="mPropia">Mi música</button>
+          </div>
+          <div id="temas"></div>
+          <div id="propia" hidden>
+            <p>Deja tu música sonando en tu app y sigue jugando. El juego solo pone los efectos.</p>
+          </div>
+        </div>
+        <div class="bs">
+          <button id="seguir" class="pri">Seguir jugando</button
+          ><button id="deNuevo">Empezar de nuevo</button>
+        </div>
+      </div>
+    </div>
+    <div id="caida" hidden role="alert">
+      <p>El teléfono se quedó sin memoria. Vuelve a abrir el juego y cargará una versión más liviana.</p>
+      <button
+        class="pri"
+        onclick="try{localStorage.setItem('camanchaca-fuerza',1)}catch(e){}location.reload()"
+      >
+        Volver a abrir
+      </button>
+    </div>
+    <div id="inicio">
+      <h1>Camanchaca</h1>
+      <p>
+        Aprovecha la tocata: róbale el Demio, corre por Baquedano y arranca de los pacos hasta Bajo Molle.
+      </p>
+      <div id="carta" aria-hidden="true"></div>
+      <div id="ficha" aria-live="polite"><b></b><span></span></div>
+      <h2 id="elige">Elige tu personaje</h2>
+      <div id="elenco" role="group" aria-label="Elige tu personaje">
+        <button aria-pressed="false"><b>El ladrón</b><span>Llama menos la atención</span></button
+        ><button aria-pressed="false"><b>El Ekeko</b><span>Aguanta más corriendo</span></button
+        ><button aria-pressed="false"><b>Jorge Soria</b><span>El exalcalde</span></button
+        ><button aria-pressed="false"><b>Fulvio Rossi</b><span>El exsenador</span></button
+        ><button aria-pressed="false"><b>Martín Vargas</b><span>El exboxeador</span></button
+        ><button aria-pressed="false"><b>Pato Carrión</b><span>Boxeador, guantes negros</span></button
+        ><button aria-pressed="false"><b>Chay Carrión</b><span>Boxeador, guantes azules</span></button>
+      </div>
+      <div class="ops">
+        <div class="mus" role="group" aria-label="Momento del día">
+          <span>Modo</span><button data-modo="dia">Día despejado</button
+          ><button data-modo="sunset">Sunset</button><button data-modo="noche">Noche</button>
+        </div>
+        <div class="mus" role="group" aria-label="Qué música suena">
+          <span>Música</span><button class="mBanda">Lokos de Aka</button
+          ><button class="mPropia">Mi música, en otra app</button>
+        </div>
+      </div>
+      <div id="barra"><i></i></div>
+      <div class="bs"><button id="jugar" disabled>Cargando la ciudad</button><span id="record"></span></div>
+      <details>
+        <summary>Créditos</summary>
+        <small
+          >Juego original. Música: Lokos de Aka. Los personajes son dibujos en broma y la historia es ficción.
+          Edificios y alturas: Google Open Buildings y Microsoft vía
+          <a href="https://overturemaps.org">Overture Maps</a> (CC BY 4.0, ODbL). Calles: Maestro de Calles e
+          INE, Censo 2024. Relieve: Terrain Tiles (Mapzen, SRTM y otros). Satélite: contiene datos Copernicus
+          Sentinel 2026. Las fachadas comunes son recreaciones, no fotografías. Los letreros y los autos están
+          redibujados para el juego; los nombres pertenecen a sus dueños.</small
+        >
+      </details>
+    </div>
+    <script>
+      function falla() {
+        var n = 0;
+        try {
+          n = +sessionStorage.getItem("intento") || 0;
+          sessionStorage.setItem("intento", n + 1);
+        } catch (e) {
+          n = 9;
+        }
+        if (n < 3)
+          setTimeout(function () {
+            location.reload();
+          }, 700);
+        else document.getElementById("jugar").textContent = "No se pudo cargar. Recarga la página";
+      }
+    </script>
+    <script type="module" src="js/principal.js" onerror="falla()"></script>
+  </body>
+</html>
