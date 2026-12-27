@@ -143,7 +143,9 @@ let grano;
 function hacerGrano() { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), d = g.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 11; } g.putImageData(d, 0, 0); return c; }
 function pintar(g, ox, oz, tam, px, det) {
   const s = px / tam; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-  g.drawImage(M.sat, (ox - M.x0) / M.c, (oz - M.z0) / M.c, tam / M.c, tam / M.c, 0, 0, px, px);
+  { // ampliar la foto base en dos pasos: el primero cuida la suavidad y el segundo es rápido (de una sola vez tardaba unos 100 ms)
+    const n = 192, b = pintar.b ??= document.createElement('canvas'), k = n / (n - 8), t = tam * k, o = (t - tam) / 2; b.width = b.height = n; const f = b.getContext('2d'); f.imageSmoothingQuality = 'high'; f.fillStyle = '#8f8a80'; f.fillRect(0, 0, n, n);
+    f.drawImage(M.sat, (ox - o - M.x0) / M.c, (oz - o - M.z0) / M.c, t / M.c, t / M.c, 0, 0, n, n); g.imageSmoothingQuality = 'medium'; g.drawImage(b, 4, 4, n - 8, n - 8, 0, 0, px, px); }
   if (!det) return;
   const st = [], bl = []; // la baldosa puede tocar varias celdas del índice
   for (let i = Math.floor(ox / TILE); i <= Math.floor((ox + tam - .01) / TILE); i++) for (let j = Math.floor(oz / TILE); j <= Math.floor((oz + tam - .01) / TILE); j++) { for (const c of TS.get(i + j * 10000) || []) if (!st.includes(c) && !enPaseo(c)) st.push(c); for (const b of TB.get(i + j * 10000) || []) if (!bl.includes(b)) bl.push(b); }
@@ -251,16 +253,16 @@ export function crearSuelo(sc, aniso) {
   for (let x = M.x0; x < M.x1; x += SUP) for (let z = M.z0; z < M.z1; z += SUP) { const m = new T.Mesh(malla(x, z, SUP, 50, true), matLejos); m.receiveShadow = false; sc.add(m); grupos.sup.push({ m, x: x + SUP / 2, z: z + SUP / 2, X: x, Z: z, on: false, hijos: [] }); }
 }
 const FINO = LIV ? 1024 : 2048, MEDIO = LIV ? 512 : 1024; // resolución del suelo cercano: el doble en computador
-export function actualizarSuelo(px, pz) {
+let espera = 0; export function actualizarSuelo(px, pz) {
   for (const s of grupos.sup) {
     const d = Math.max(Math.abs(s.x - px), Math.abs(s.z - pz)) - SUP / 2, cerca = d < 380;
     if (cerca && !s.on) { s.on = true; if (!s.hijos.length) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const m = new T.Mesh(malla(s.X + i * TILE, s.Z + j * TILE, TILE, 10, false), null); m.geometry.userData = 1; m.renderOrder = .9; /* el suelo va al final: lo que está tapado no se calcula */ const x = s.X + i * TILE, z = s.Z + j * TILE; m.material = matLejosLocal(x, z); m.receiveShadow = true; escena.add(m); s.hijos.push({ m, x, z, det: 0 }); } s.hijos.forEach(h => h.m.visible = true); s.m.visible = false; }
     if (!cerca && d > 520 && s.on) { s.on = false; s.m.visible = true; s.hijos.forEach(h => { h.m.visible = false; soltar(h); }); }
     if (s.on) for (const h of s.hijos) { const q = Math.hypot(h.x + 100 - px, h.z + 100 - pz); const n = q < 215 ? FINO : q < 420 ? MEDIO : 0; if (n && !h.q && (h.det < n || h.det > n && q > 300)) { h.q = n; cola.push(h); } else if (q > 560 && h.det) soltar(h); }
   }
-  if (cola.length) { // un trozo de calle detallado por cuadro
+  if (cola.length) { // un trozo de calle detallado a la vez; los que no están encima esperan unos cuadros para no dar tirones
     let b = 0; cola.forEach((h, i) => { if (Math.hypot(h.x + 100 - px, h.z + 100 - pz) < Math.hypot(cola[b].x + 100 - px, cola[b].z + 100 - pz)) b = i; });
-    const h = cola.splice(b, 1)[0], n = h.q; h.q = 0; if (Math.hypot(h.x + 100 - px, h.z + 100 - pz) > 480) return;
+    if (espera-- > 0 && Math.hypot(cola[b].x + 100 - px, cola[b].z + 100 - pz) > 150) return; espera = 8; const h = cola.splice(b, 1)[0], n = h.q; h.q = 0; if (Math.hypot(h.x + 100 - px, h.z + 100 - pz) > 480) return;
     const c = document.createElement('canvas'); c.width = c.height = n; c.nitido = 1; pintar(c.getContext('2d'), h.x, h.z, TILE, n, true);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = M.aniso; soltar(h); h.bajo = h.bajo || h.m.material; h.m.material = detalle(new T.MeshLambertMaterial({ map: t })); h.det = n;
   }
@@ -353,16 +355,16 @@ export function sombrasCerca(px, pz) { for (const b of bl) if (b.m) b.m.castShad
 export function crearMar(sc) {
   const d = new Uint8Array(M.w * M.h); for (let i = 0; i < d.length; i++) d[i] = Math.max(0, Math.min(255, (M.H[i] + 10) * 20));
   const t = new T.DataTexture(d, M.w, M.h, T.RedFormat); t.magFilter = t.minFilter = T.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true;
-  const m = new T.ShaderMaterial({ fog: true, transparent: true, uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, { t: { value: 0 }, prof: { value: null }, sol: { value: new T.Vector3(0, 1, 0) }, cielo: { value: new T.Color('#a9c8d6') }, luz: { value: 1 }, ext: { value: new T.Vector4(M.x0, M.z0, M.x1 - M.x0, M.z1 - M.z0) } }]),
+  const m = new T.ShaderMaterial({ fog: true, transparent: true, uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, { t: { value: 0 }, prof: { value: null }, sol: { value: new T.Vector3(0, 1, 0) }, cielo: { value: new T.Color('#a9c8d6') }, luz: { value: 1 }, oro: { value: new T.Color(0) }, fondo: { value: new T.Vector4(0, 0, 0, 0) }, ext: { value: new T.Vector4(M.x0, M.z0, M.x1 - M.x0, M.z1 - M.z0) } }]),
     vertexShader: '#include <fog_pars_vertex>\nvarying vec3 w; void main(){ w=(modelMatrix*vec4(position,1.)).xyz; vec4 mvPosition=viewMatrix*vec4(w,1.); gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}',
     fragmentShader: `#include <common>
 #include <fog_pars_fragment>
-uniform float t,luz; uniform sampler2D prof; uniform vec3 sol,cielo; uniform vec4 ext; varying vec3 w;
+uniform float t,luz; uniform sampler2D prof; uniform vec3 sol,cielo,oro; uniform vec4 ext,fondo; varying vec3 w;
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
 float ol(vec2 p){return ns(p*.05+t*.12)*1.2+ns(p*.17-t*.22)*.5+ns(p*.6+t*.5)*.16;}
 void main(){ vec2 uv=(w.xz-ext.xy)/ext.zw; float in_=step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.); float h=in_>.5?texture2D(prof,uv).r*12.75-10.:-9.;
  vec3 V=normalize(cameraPosition-w); float D=length(cameraPosition-w), a=clamp(1.-D/2500.,.1,1.); float e=.6; float o=ol(w.xz); vec3 n=normalize(vec3((o-ol(w.xz+vec2(e,0)))*a*1.5,1.,(o-ol(w.xz+vec2(0,e)))*a*1.5));
- float f=.03+.97*pow(1.-max(dot(n,V),0.),5.); vec3 c=mix(vec3(.012,.07,.10),vec3(.05,.27,.29),smoothstep(-6.,-.4,h)); c=mix(c*luz,cielo,clamp(f,0.,.75));
+ float f=.03+.97*pow(1.-max(dot(n,V),0.),5.); vec3 c=mix(vec3(.012,.07,.10),vec3(.05,.27,.29),smoothstep(-6.,-.4,h)); c=mix(mix(c*luz,fondo.rgb,fondo.a),cielo,clamp(f,0.,.75)); { vec3 hs=normalize(vec3(sol.x,.0001,sol.z)), hv=normalize(vec3(-V.x,.0001,-V.z)); float cam=pow(max(dot(hs,hv),0.),70.), br=ns(w.xz*vec2(.55,1.3)+t*.7)*ns(w.xz*vec2(.16,.4)-t*.35); c+=oro*(cam*(.18+3.4*smoothstep(.22,.62,br))+pow(max(dot(reflect(-sol,n),V),0.),26.)*.35); }
  c+=pow(max(dot(reflect(-sol,n),V),0.),180.)*vec3(1.,.85,.6)*1.6*luz;
  float ola=sin((h*3.2)+t*.9+ns(w.xz*.03)*5.); float esp=smoothstep(-2.4,-.1,h)*smoothstep(.35,1.,ola+ns(w.xz*.45+t*.3)*.7)+smoothstep(-.5,.1,h)*.55; float br=smoothstep(2950.,3080.,w.z)*(1.-smoothstep(4520.,4640.,w.z)); esp+=br*smoothstep(-7.5,-3.,h)*smoothstep(.45,.95,sin(h*1.7+t*.55+ns(w.xz*.018)*6.)+ns(w.xz*.28+t*.35)*.55-.2)*.95; /* Playa Brava rompe más lejos y más fuerte */ c=mix(c,vec3(.93,.95,.94)*(.25+.75*luz),clamp(esp*(.5+ns(w.xz*1.4)*.8),0.,.92));
  gl_FragColor=vec4(c,mix(1.,.55,smoothstep(-.7,.2,h)));

@@ -45,6 +45,9 @@ export function glorieta(p) { // tarima elevada con techo de campana
   p.add(new T.CylinderGeometry(R, R, .2, 8).rotateY(PI / 8), '#a79f92', 0, 2.8, 0); p.add(new T.CylinderGeometry(1.7, R + .75, .95, 8).rotateY(PI / 8), '#d9d8d2', 0, 6.85, 0); p.add(new T.LatheGeometry([[1.75, 0], [1.2, .35], [.8, 1], [.5, 1.7], [.12, 2.2], [.04, 3.9]].map(q => new T.Vector2(...q)), 12), '#e3e2dc', 0, 7.3, 0);
   for (let i = 0; i < 9; i++) p.caja(1.1, .08, .34, 0, .25 + i * .3, R + 2.6 - i * .3, '#dcdad3'); for (const s of [-1, 1]) p.caja(.07, 3.9, .1, s * .58, .4, R + 1.3, B, 0, -.79);
 }
+// ancho y frente de cada grada, de abajo hacia arriba, en metros desde la fachada
+export const GRADAS = [0, 1, 2, 3, 4, 5].map(i => [33.4 - i * .9, 13.2 - i * .54]);
+export const TEATRO = [7, 67, PI - .17];
 export function teatro(p) { // Teatro Municipal: celeste con molduras blancas, cuerpo central con frontón y lira, dos alas con estatuas, puertas de pino y gradas anchas
   const K = '#91a8c6', K2 = '#7f97b8', W = '#f6f7f8', G = '#c3c6c8', MA = '#9c5428', MB = '#7d3f1c', VI = '#2f3b46', HO = '#c9c8c3', y1 = 6.2, y2 = 11.1;
   const lira = (x, y, z, e) => { p.cil(.3 * e, .5 * e, .45 * e, x, y, z, W, 10); for (const u of [-1, 1]) { p.caja(.12 * e, 1.1 * e, .12 * e, x + u * .36 * e, y + .5 * e, z, W, 0, 0, u * .22); p.esf(.13 * e, x + u * .52 * e, y + 1.6 * e, z, W, 1, 6); } p.caja(.95 * e, .1 * e, .1 * e, x, y + 1.42 * e, z, W); for (const u of [-.15, 0, .15]) p.caja(.035 * e, 1 * e, .035 * e, x + u * e, y + .45 * e, z, W); };
@@ -56,8 +59,9 @@ export function teatro(p) { // Teatro Municipal: celeste con molduras blancas, c
   const sillar = (x, y, z, h, w = .7) => { const n = Math.round(h / .42); for (let i = 0; i < n; i++) p.caja(w, h / n - .05, .16, x, y + i * h / n, z, W); };
   // volúmenes: sala, caja escénica y techos de zinc
   p.caja(27, y2, 34, 0, 0, -18, K); p.caja(30.4, y1 + .1, 5.4, 0, 0, -3.1, K); p.caja(27.6, .28, 34.4, 0, y2, -18, G); p.dos(24, 3.1, 30, 0, y2 + .2, -19.6, '#cfd3d6'); p.dos(10.6, 3.4, 9, 0, y2 + .9, -4, '#c5cacd'); p.caja(20, 13.6, 13, 0, 0, -39.6, '#aebccb'); p.dos(20.6, 3, 13.4, 0, 13.6, -39.6, '#c9d0d5');
-  // terraza y gradas de tres lados
-  for (let i = 0; i < 6; i++) p.caja(33.4 - i * .7, .16, 11 - i * .72, 0, i * .16, 2.5 - i * .36, i % 2 ? '#b9bab7' : HO);
+  // terraza honda delante de las puertas (ahí tocan las bandas) y gradas de tres lados
+  p.caja(GRADAS[0][0], .6, GRADAS[0][1] + 3, 0, -.6, (GRADAS[0][1] - 3) / 2, HO); GRADAS.forEach(([w, f], i) => { p.caja(w, .16, f + 3, 0, i * .16, (f - 3) / 2, i % 2 ? '#b9bab7' : HO); p.caja(w - .1, .012, .06, 0, i * .16 + .156, f - .05, '#8f908c'); });
+  for (let i = 0; i < 6; i++) p.caja(28.4, .006, .03, 0, .958, 2.6 + i * 1.5, '#a3a39e'); for (let i = 0; i < 15; i++) p.caja(.03, .006, 9.2, -13.3 + i * 1.9, .958, 5.8, '#a3a39e');
   // cuerpo bajo de las alas y cornisas
   p.caja(30.8, .3, .7, 0, y1 - .35, -.25, W); p.caja(27.3, .22, .5, 0, y1 + .12, -.8, W); p.caja(27.2, .32, .5, 0, 10.05, -.85, W); p.caja(27.7, .3, .95, 0, y2 - .3, -.75, W);
   for (const s of [-1, 1]) { const z = -.95, zb = -.4;
@@ -138,7 +142,7 @@ export function corredor(p) { // casona blanca con dos pisos de corredores de ma
 const S = (w, d) => [[w, d, 0, -d / 2]];
 export const CONTORNO = [ // nombre, modelo, x, z, giro, planta sólida
   ['torre', torre, 5, -4, 0, [[1.5, 1.5, 3, 3], [1.5, 1.5, -3, 3], [1.5, 1.5, 3, -3], [1.5, 1.5, -3, -3]]], ['glorieta', glorieta, 3.8, -35, 0, []],
-  ['teatro', teatro, 7, 67, PI - .17, [[30.4, 46, 0, -23]]], ['protectora', protectora, -16.2, 63.1, PI - .17, S(15, 23)],
+  ['teatro', teatro, ...TEATRO, [[30.4, 46, 0, -23]]], ['protectora', protectora, -16.2, 63.1, PI - .17, S(15, 23)],
   ['casino', casino, 57.5, -48.5, -PI / 2, S(12, 24)], ['croata', croata, 51.6, -67, 0, S(13, 15)], ['esquina', esquina, 39, -67, 0, S(12, 22)], ['vidriado', vidriado, 59.5, -60, -PI / 2, S(10, 14)], ['banco', banco, 54.5, -34.8, -PI / 2, S(14, 19)],
   ['verde', verde, 57, -2, -PI / 2, S(28, 17)], ['bajo', bajo, 56.5, 20.5, -PI / 2, S(16, 15)], ['azul', azul, 56, 34.5, -PI / 2, S(11, 15)],
   ['hotel', hotel, -46.5, 5, PI / 2, S(60, 14)], ['clubUnion', clubUnion, 6, -69, 0, S(18, 22)], ['corredor', corredor, -18.5, -69, 0, S(27, 23)]];
@@ -159,7 +163,7 @@ export function mobiliario() {
   const pergola = (x, z, a = 0) => { const y = y0(x, z), s = Math.sin(a), c = Math.cos(a), q = (u, w) => [x + c * u + s * w, z - s * u + c * w]; for (const u of [-1.1, 1.1]) for (const w of [-2.8, 0, 2.8]) { const [X, Z] = q(u, w); p.caja(.14, 2.5, .14, X, y, Z, '#4c4a47', a); } for (let i = 0; i < 12; i++) { const [X, Z] = q(0, -3.1 + i * .56); p.caja(2.9, .08, .22, X, y + 2.5, Z, mad, a); } for (const u of [-.65, .65]) { const [X, Z] = q(u, 0); p.caja(.55, .1, 5, X, y + .45, Z, mad, a); p.caja(.4, .45, .3, X, y, Z, '#4c4a47', a); } };
   for (const z of [-51, -36, -22, -7, 25, 41]) pergola(-29.5, z); for (const z of [-20, -2, 14, 40]) pergola(37.5, z); for (const x of [-10.5, 11]) pergola(x, -61.5, PI / 2);
   // arbusto de flores rojas del costado oriente
-  for (let i = 0; i < 9; i++) { const x = 26.2 + rnd(i) * 1.6, z = 3 + i * .9; p.esf(.8 + rnd(i + 4) * .5, x, y0(x, z) + .7, z, i % 3 ? '#b0202c' : '#7e1a26', .9, 8); }
+  for (let i = 0; i < 84; i++) { const x = 26.1 + rnd(i) * 1.7, z = 2.8 + i / 84 * 8, k = rnd(i + 4); p.esf(.2 + k * .22, x, y0(x, z) + .22 + rnd(i + 9) * .5, z, i % 4 === 0 ? '#4c5f34' : i % 3 ? '#a3222f' : '#7e1a26', .85, 6); }
   // pileta: dos espejos que se abren hacia el sur, con pasarela de tablas
   const nivel = Math.max(y0(5, 10), y0(5, 28)) + .12; for (const s of [-1, 1]) { const Q = [[1.6, 9.5], [3.6, 9.5], [5.8, 28.3], [1.6, 28.3]].map(([u, z]) => [5 + s * u, z]); Q.forEach((a, i) => { const b = Q[(i + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]); p.caja(L + .3, .55, .3, (a[0] + b[0]) / 2, nivel - .3, (a[1] + b[1]) / 2, '#2f62ad', -Math.atan2(b[1] - a[1], b[0] - a[0])); }); }
   p.caja(3, .3, 19.4, 5, nivel - .14, 19, '#8d8272'); for (let i = 0; i < 48; i++) p.caja(3.02, .012, .05, 5, nivel + .155, 9.5 + i * .4, '#5f564b'); p.caja(3, .3, .5, 5, nivel - .33, 9.08, '#7d7263');

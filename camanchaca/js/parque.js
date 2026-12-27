@@ -7,6 +7,7 @@ import { VERDE } from './plaza.js';
 import { enVia } from './paseo.js';
 import { extra } from './letreros.js';
 import { v, W, E, enZ } from './avenida.js';
+import { autosLejos, autoSuelto, porDistancia } from './lejania.js';
 import { detenido, elegir, color, MODELOS } from './autos.js';
 const PI = Math.PI, B = '#f3f1ea', G = '#33373a', MAD = '#9a7048', MAO = '#5b3d28', V = '#3b4f5a', RO = '#8c3b2c', VE = '#3f7d4f';
 
@@ -144,7 +145,7 @@ export function parque(sc, aniso) {
     { // muro rosado al pie de la torre rosada, con buganvilia
       const q = F(43, 12), y = q.y; q.caja(13, 4, .3, 0, y - .9, 0, '#d9a5ab'); q.caja(13.1, .14, .42, 0, y + 3.1, 0, '#c78f96'); for (let i = 0; i < 14; i++) mata(q, 2.5 + rnd(i) * 4, y + 2.3 + rnd(i + .4) * 1, .2 + rnd(i + .7) * .2, ['#4a6b34', '#b8478c', '#5d8240'][i % 3], .4); caj(q, -6.5, 6.5, -.15, .15, y + 3.1); const m = lado(q, 6.4, -6, PI / 2); m.caja(12, 4, .3, 0, y - .9, 0, '#d9a5ab'); caj(m, -6, 6, -.15, .15, y + 3.1); }
     // autos estacionados bajo los pilotes y en la esquina
-    const mc = new T.MeshLambertMaterial({ vertexColors: true }); [[19.8, 3, 0], [23.6, 3.2, 0], [31.2, 3, 0], [37.5, 2.2, 1.35]].forEach(([s, d, r], i) => { const [x, z] = S(s, d), k = elegir(rnd(i * 17 + 5)), I = new T.Mesh(detenido(k, color(k, rnd(i * 5 + 2))), mc); I.position.set(x, alt(x, z) + .06, z); I.rotation.y = R + r; I.castShadow = true; I.name = 'lejos'; sc.add(I); const m = marco(P(x, z), x, z, R + r); caj({ x, z, r: R + r }, -.85, .85, -2, 2, alt(x, z) + 1.4); }); }
+    const mc = new T.MeshLambertMaterial({ vertexColors: true }); [[19.8, 3, 0], [23.6, 3.2, 0], [31.2, 3, 0], [37.5, 2.2, 1.35]].forEach(([s, d, r], i) => { const [x, z] = S(s, d), k = elegir(rnd(i * 17 + 5)), I = new T.Mesh(detenido(k, color(k, rnd(i * 5 + 2))), mc); I.position.set(x, alt(x, z) + .06, z); I.rotation.y = R + r; I.castShadow = true; I.name = 'lejos'; sc.add(I); autoSuelto(I, k, color(k, rnd(i * 5 + 2))); const m = marco(P(x, z), x, z, R + r); caj({ x, z, r: R + r }, -.85, .85, -2, 2, alt(x, z) + 1.4); }); }
 
   /* ==== F. norte de la playa: gradas, baranda de aspas, toldo, pino y mirador */
   {
@@ -174,7 +175,7 @@ export function parque(sc, aniso) {
     const y = alt(110, 921) + .6; for (let i = 0; i < 26; i++) { const k = i % 3 ? '#a8713c' : '#8f5c2e', u = i * .3; if (u < 2.7) P(110, 921).caja(.16, 9.6, .12, 109.7, y, 921 + u, k); if (u < 7.6) P(110, 921).caja(.12, 9.6, .16, 110.1 + u, y, 919.6 + u * .04, k); } for (const h of [0, 3.1, 6.3, 9.5]) { P(110, 921).caja(.2, .2, 2.9, 109.68, y + h, 922.2, '#b57c44'); P(110, 921).caja(7.8, .2, .2, 113.8, y + h, 919.7, '#b57c44'); } }
 
   /* ==== I. casino, Ciudad Cavancha y torres curvas */
-  const autoFijo = (x, z, r, k) => { const m = elegir(rnd(k * 17.3 + 3)), e = new T.Mesh(detenido(m, color(m, rnd(k * 5.1))), mat); e.position.set(x, alt(x, z) + .05, z); e.rotation.y = r; e.castShadow = true; e.name = 'parque'; sc.add(e); caj(Q(x, z, r), -.85, .85, -2, 2, alt(x, z) + 1.4); };
+  const autoFijo = (x, z, r, k) => { const m = elegir(rnd(k * 17.3 + 3)), e = new T.Mesh(detenido(m, color(m, rnd(k * 5.1))), mat); e.position.set(x, alt(x, z) + .05, z); e.rotation.y = r; e.castShadow = true; e.name = 'parque'; sc.add(e); autoSuelto(e, m, color(m, rnd(k * 5.1))); caj(Q(x, z, r), -.85, .85, -2, 2, alt(x, z) + 1.4); };
   const tramo = (a, b, paso, f, alto, g = .15) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / paso)), r = -Math.atan2(b[1] - a[1], b[0] - a[0]); for (let i = 0; i < n; i++) f(Q(a[0] + (b[0] - a[0]) * (i + .5) / n, a[1] + (b[1] - a[1]) * (i + .5) / n, r), L / n, i); const m = Q((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, r); caj(m, -L / 2, L / 2, -g, g, m.y + alto); };
   { // setos altos a los dos lados de la entrada y reja de tablas blancas
     const seto = (q, l, i) => { q.caja(l + .06, 2.05, 1.25, 0, q.y - .15, 0, ['#4f7a30', '#588536', '#4a732d'][i % 3]); for (let k = 0; k < 16; k++) { const t = rnd(i * 13 + k), e = rnd(i * 7 + k + .4); q.add(new T.IcosahedronGeometry(.2 + rnd(k) * .12, 0), ['#6b9a3e', '#5a8a35', '#7aa84a', '#426b28'][k % 4], (t - .5) * l, q.y + .25 + e * 1.7, (k % 2 ? 1 : -1) * (.58 + .06 * t)); } for (let k = 0; k < 5; k++) q.add(new T.IcosahedronGeometry(.27, 0), k % 2 ? '#6b9a3e' : '#7aa84a', (k - 2) * l / 5, q.y + 1.88, (rnd(i + k) - .5) * .9); };

@@ -1,6 +1,7 @@
 // Edificios patrimoniales modelados a mano. Cada uno mira hacia +z en su propio eje.
-import { T, M, alt, solido } from './mundo.js';
-import { CONTORNO, mobiliario } from './plaza.js';
+import { T, M, alt, solido, pisable } from './mundo.js';
+import { CONTORNO, mobiliario, GRADAS } from './plaza.js';
+import { focos } from './noche.js';
 export class Pieza {
   constructor() { this.P = []; this.N = []; this.C = []; }
   add(g, c, x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0) {
@@ -47,7 +48,8 @@ export const MODELOS = [ // x, z, giro, planta sólida [ancho, fondo]
 export function ponerMonumentos(sc) {
   const mat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
   for (const [k, f, x, z, r, sol] of MODELOS) {
-    const p = new Pieza(); f(p); const m = new T.Mesh(p.geo(), mat), y = Math.max(.6, alt(x, z)); m.position.set(x, y, z); m.rotation.y = r; m.castShadow = m.receiveShadow = true; m.name = k; sc.add(m);
+    const p = new Pieza(); f(p); const m = new T.Mesh(p.geo(), k === 'teatro' ? focos(mat.clone()) : mat), y = Math.max(.6, alt(x, z)); m.position.set(x, y, z); m.rotation.y = r; m.castShadow = m.receiveShadow = true; m.name = k; sc.add(m);
+    const enPlanta = (a, b) => [x + a * Math.cos(r) + b * Math.sin(r), z - a * Math.sin(r) + b * Math.cos(r)]; if (k === 'teatro') GRADAS.forEach(([w, f], i) => pisable([[-w / 2, 0], [w / 2, 0], [w / 2, f], [-w / 2, f]].map(q => enPlanta(...q)), y + (i + 1) * .16)); // se sube caminando por las gradas
     m.updateMatrixWorld(); // altura del techo: mediana de lo que hay sobre la planta
     const cima = (w, d, ox, oz) => { const L = []; for (const i of [-.33, 0, .33]) for (const j of [-.33, 0, .33]) { const a = ox + i * w, b = oz + j * d, c = new T.Raycaster(new T.Vector3(x + a * Math.cos(r) + b * Math.sin(r), y + 150, z - a * Math.sin(r) + b * Math.cos(r)), new T.Vector3(0, -1, 0)).intersectObject(m)[0]; if (c && c.point.y > y + .5) L.push(c.point.y); } L.sort((a, b) => a - b); return L.length ? L[L.length >> 1] : y + 3; };
     for (const [w, d, ox = 0, oz = 0] of sol) solido([[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([a, b]) => { a += ox; b += oz; return [x + a * Math.cos(r) + b * Math.sin(r), z - a * Math.sin(r) + b * Math.cos(r)]; }), cima(w, d, ox, oz));

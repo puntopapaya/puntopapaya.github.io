@@ -5,6 +5,7 @@ import { marco, baranda } from './baquedano.js';
 import { E } from './avenida.js';
 import { VERDE } from './plaza.js';
 import { extra } from './letreros.js';
+import { autosLejos, autoSuelto, porDistancia } from './lejania.js';
 import { detenido, elegir, color } from './autos.js';
 const PI = Math.PI, B = '#f4f3ee', BR = '#34493f', MAD = '#8a5a34';
 const EJE = new T.CatmullRomCurve3(E.filter(q => q[1] > 1300 && q[1] < 1650).sort((a, b) => a[1] - b[1]).map(q => new T.Vector3(q[0], 0, q[1])), false, 'centripetal').getSpacedPoints(400).map(p => [p.x, p.z]);
@@ -71,7 +72,7 @@ export function frente(sc, aniso) {
   });
   for (const p of cel.values()) { const g = p.geo(); g.computeBoundingSphere(); const m = new T.Mesh(g, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })); m.castShadow = m.receiveShadow = true; m.name = 'frente3d'; sc.add(m); }
   // autos del estacionamiento
-  { const mc = new T.MeshLambertMaterial({ vertexColors: true }); for (let i = 0; i < 24; i++) { if (rnd(i * 3.7) < .3) continue; const x = 411 + i * 2.9, z = 1358.6; if (x > 480) break; const k = elegir(rnd(i * 19 + 5)), m = new T.Mesh(detenido(k, color(k, rnd(i * 7 + 2))), mc), r = .46; m.position.set(x, alt(x, z) + .05, z); m.rotation.y = r; m.castShadow = true; m.name = 'frente3d'; sc.add(m); solido([[-.85, -2], [.85, -2], [.85, 2], [-.85, 2]].map(([a, b]) => [x + a * Math.cos(r) + b * Math.sin(r), z - a * Math.sin(r) + b * Math.cos(r)]), alt(x, z) + 1.4); } }
+  { const mc = new T.MeshLambertMaterial({ vertexColors: true }); for (let i = 0; i < 24; i++) { if (rnd(i * 3.7) < .3) continue; const x = 411 + i * 2.9, z = 1358.6; if (x > 480) break; const k = elegir(rnd(i * 19 + 5)), m = new T.Mesh(detenido(k, color(k, rnd(i * 7 + 2))), mc), r = .46; m.position.set(x, alt(x, z) + .05, z); m.rotation.y = r; m.castShadow = true; m.name = 'frente3d'; sc.add(m); autoSuelto(m, k, color(k, rnd(i * 7 + 2))); solido([[-.85, -2], [.85, -2], [.85, 2], [-.85, 2]].map(([a, b]) => [x + a * Math.cos(r) + b * Math.sin(r), z - a * Math.sin(r) + b * Math.cos(r)]), alt(x, z) + 1.4); } }
   M.arboles = M.arboles.filter(([x, z]) => !dentro(PLAZA, x, z) && !dentro([...banda(1467, 1592, 3), ...banda(1467, 1592, 27).reverse()], x, z));
   extra.push(letrero => avisos.forEach(letrero));
 }
