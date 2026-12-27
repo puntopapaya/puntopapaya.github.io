@@ -13,6 +13,8 @@
       href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500..900&display=swap"
     />
     <link rel="stylesheet" href="estilos/juego.css" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" />
+    <link rel="modulepreload" href="js/principal.js" />
   </head>
   <body>
     <canvas id="vista" tabindex="0" aria-label="Vista 3D de Iquique"></canvas>
@@ -152,7 +154,7 @@
         </div>
       </div>
       <div id="barra"><i></i></div>
-      <div class="bs"><button id="jugar" disabled>Cargando la ciudad</button><span id="record"></span></div>
+      <div class="bs"><button id="jugar">Jugar</button><span id="record"></span></div>
       <details>
         <summary>Créditos</summary>
         <small
@@ -160,7 +162,7 @@
           Edificios y alturas: Google Open Buildings y Microsoft vía
           <a href="https://overturemaps.org">Overture Maps</a> (CC BY 4.0, ODbL). Calles: Maestro de Calles e
           INE, Censo 2024. Relieve: Terrain Tiles (Mapzen, SRTM y otros). Satélite: contiene datos Copernicus
-          Sentinel 2026. Las fachadas comunes son recreaciones, no fotografías. Los letreros y los autos están
+          Sentinel 2026. Texturas de suelo y muros: Poly Haven (CC0). Las fachadas comunes son recreaciones, no fotografías. Los letreros y los autos están
           redibujados para el juego; los nombres pertenecen a sus dueños.</small
         >
       </details>
@@ -181,6 +183,6 @@
         else document.getElementById("jugar").textContent = "No se pudo cargar. Recarga la página";
       }
     </script>
-    <script type="module" src="js/principal.js" onerror="falla()"></script>
+    <script type="module" src="js/portada.js" onerror="falla()"></script>
   </body>
 </html>

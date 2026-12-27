@@ -1,44 +1,41 @@
 // Datos reales de Iquique: relieve, satélite, calles y manzanas.
+import { abrir, abrirImagen } from '../nucleo/descargas.js';
 import { cel, muro, pisable, rango } from '../nucleo/solidos.js';
 import { altura } from './relieve.js';
-
-const dec = (s, A) => new A(Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer);
-
-const img = src =>
-  new Promise((ok, no) => {
-    const i = new Image();
-    i.onload = () => ok(i);
-    i.onerror = no;
-    i.src = src;
-  });
 
 export const ciudad = { calles: [], manzanas: [], edif: [], nodos: new Map(), arboles: [] };
 export const TILE = 200;
 
+/** Alturas en metros; cada punto viene como diferencia con sus vecinos de arriba y de la izquierda. */
+function alturas({ cabecera: { ancho }, columna }) {
+  const d = columna('altura');
+  const H = new Float32Array(d.length);
+  for (let i = 0; i < d.length; i++) {
+    const x = i % ancho;
+    d[i] +=
+      (x ? d[i - 1] : 0) + (i >= ancho ? d[i - ancho] : 0) - (x && i >= ancho ? d[i - ancho - 1] : 0);
+    H[i] = d[i] / 50 - 20;
+  }
+
+  return H;
+}
+
 export async function cargar(progreso, ajustes) {
   progreso(0.05, 'Leyendo relieve y satélite');
 
-  const [r, hi, sat] = await Promise.all([
-    fetch('datos/city.json').then(r => r.json()),
-    img('datos/height.png'),
-    img('datos/sat.jpg'),
+  const [relieve, plano, sat] = await Promise.all([
+    abrir('ciudad/relieve.bin'),
+    abrir('ciudad/plano.bin'),
+    abrirImagen('sat.jpg'),
   ]);
 
+  const r = plano.cabecera;
   progreso(0.45, 'Levantando los cerros');
   [ciudad.x0, ciudad.x1, ciudad.z0, ciudad.z1, ciudad.c] = r.ext;
   ciudad.w = (ciudad.x1 - ciudad.x0) / ciudad.c;
   ciudad.h = (ciudad.z1 - ciudad.z0) / ciudad.c;
   ciudad.sat = sat;
-  const c = document.createElement('canvas');
-  c.width = ciudad.w;
-  c.height = ciudad.h;
-  const g = c.getContext('2d', { willReadFrequently: true, colorSpace: 'srgb' });
-  g.drawImage(hi, 0, 0);
-  const d = g.getImageData(0, 0, ciudad.w, ciudad.h).data;
-  ciudad.H = new Float32Array(ciudad.w * ciudad.h);
-  for (let i = 0; i < ciudad.H.length; i++) {
-    ciudad.H[i] = (d[i * 4] * 256 + d[i * 4 + 1]) / 50 - 20;
-  }
+  ciudad.H = alturas(relieve);
 
   if (r.cav) {
     r.cav.agua.unshift(
@@ -72,7 +69,7 @@ export async function cargar(progreso, ajustes) {
   }
 
   // calles
-  const s = dec(r.s, Int32Array);
+  const s = plano.columna('calles');
   let i = 0;
   ciudad.nombres = r.names;
   ciudad.paseo = r.paseo;
@@ -119,7 +116,7 @@ export async function cargar(progreso, ajustes) {
     }
   }
 
-  const b = dec(r.k, Int32Array);
+  const b = plano.columna('manzanas');
   i = 0;
   while (i < b.length) {
     const p = [];
@@ -139,7 +136,7 @@ export async function cargar(progreso, ajustes) {
     i += 3 + n * 2;
   }
 
-  const e = dec(r.b, Int16Array);
+  const e = plano.columna('casas');
   i = 0;
   while (i < e.length) {
     const n = e[i + 5];
@@ -152,7 +149,7 @@ export async function cargar(progreso, ajustes) {
     i += 6 + n * 2;
   }
 
-  const t = dec(r.t, Int32Array);
+  const t = plano.columna('arboles');
   for (i = 0; i < t.length; i += 2) {
     const h = Math.sin(t[i] * 12.9898 + t[i + 1] * 78.233) * 43758.5453;
     if (h - Math.floor(h) < 0.1) {

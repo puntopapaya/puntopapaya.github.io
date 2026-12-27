@@ -4,9 +4,8 @@
 // Pato y Chay Carrión son iguales: solo cambian los guantes y el short
 const carrion = (guantes, pant, cinto) => ({
   o: {
-    ropa: '#cf946c',
+    desnudo: 1,
     pant,
-    corto: 1,
     cinto,
     guantes,
     zap: '#1c1e26',
@@ -19,12 +18,9 @@ const carrion = (guantes, pant, cinto) => ({
 });
 
 export const ELENCO = [
-  // como se ven al jugar; malla: modelo hecho en Blender (si no carga, se usa el de `o`)
-  {
-    malla: 'ladron',
-    o: { ropa: '#b3372e', pant: '#2b3a52', larga: 1, gorro: 'jockey', cap: '#1c1f22', cap2: '#8e2a23' },
-  },
-  { o: { ekeko: 1 } },
+  // como se ven al jugar; entero: modelo propio, los demás se arman con piezas del kit
+  { o: { entero: 'ladron' } },
+  { o: { entero: 'ekeko' } },
   {
     o: {
       ropa: '#1f2a48',

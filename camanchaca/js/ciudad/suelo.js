@@ -4,8 +4,10 @@ import { azar, THREE } from '../nucleo/motor3d.js';
 import { cola, ciudad, TILE } from './datos.js';
 import { prepararGrano, mapaCanvas, pintar } from './pintura.js';
 import { altura } from './relieve.js';
+import { conectarSuelo, GLSL_SUELO } from './texturas.js';
 
 const SUP = 600;
+const JUNTAS = 4; // baldosas lejanas por lado que comparten malla
 
 // grano fino en coordenadas del mundo, para que el suelo no se vea borroso de cerca
 let texDet;
@@ -59,11 +61,12 @@ export function detalle(m) {
 
   m.onBeforeCompile = s => {
     s.uniforms.dt = { value: texDet };
+    conectarSuelo(s);
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vW;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D dt; varying vec3 vW;')
+      .replace('#include <common>', `#include <common>\nuniform sampler2D dt; varying vec3 vW;${GLSL_SUELO}`)
       .replace(
         '#include <map_fragment>',
         `
@@ -85,7 +88,7 @@ float tinta=0.; float kD=1.-smoothstep(18.,75.,length(vViewPosition));
 #endif
 { // dibujo: tonos planos, manchas de pincel y contorno de tinta
  float k=kD; vec3 c=diffuseColor.rgb; float l=max(dot(c,vec3(.3,.59,.11)),.004),v=sqrt(l)*11.,f=fract(v),w=clamp(fwidth(v)*.8,.12,.5); float p=(floor(v)+smoothstep(.5-w,.5+w,f))/11.; c*=mix(1.,p*p/l,.35*k); c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.+.22*k);
- float d=texture2D(dt,vW.xz*.16).r; c*=1.+(d-.5)*.75*k; c=mix(c,c*vec3(.34,.27,.25),tinta*.6*k);
+ float d=texture2D(dt,vW.xz*.16).r; c*=mix(vec3(1.),(1.+(d-.5)*.4)*pintarSuelo(diffuseColor.rgb,vW.xz),k); c=mix(c,c*vec3(.34,.27,.25),tinta*.6*k);
  diffuseColor.rgb=c; }`.replace(
           'm=1.-smoothstep(.45,.8,px)',
           LIVIANO ? 'm=0.' : 'm=1.-smoothstep(.45,.8,px)',
@@ -157,24 +160,71 @@ export function crearSuelo(sc, nitidez) {
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = nitidez;
   matLejos = new THREE.MeshLambertMaterial({ map: t });
-  for (let x = ciudad.x0; x < ciudad.x1; x += SUP) {
-    for (let z = ciudad.z0; z < ciudad.z1; z += SUP) {
-      const m = new THREE.Mesh(malla(x, z, SUP, 50, true), matLejos);
-      m.receiveShadow = false;
-      sc.add(m);
-      grupos.sup.push({ m, x: x + SUP / 2, z: z + SUP / 2, X: x, Z: z, on: false, hijos: [] });
+  const lado = SUP * JUNTAS;
+  for (let x = ciudad.x0; x < ciudad.x1; x += lado) {
+    for (let z = ciudad.z0; z < ciudad.z1; z += lado) {
+      crearLejano(x, z);
     }
   }
 }
 
+/** Varias baldosas lejanas en una sola malla: el suelo de toda la ciudad son pocas mallas en vez de cientos. */
+function crearLejano(x0, z0) {
+  const baldosas = [];
+  const P = [];
+  const N = [];
+  const U = [];
+  for (let x = x0; x < Math.min(x0 + SUP * JUNTAS, ciudad.x1); x += SUP) {
+    for (let z = z0; z < Math.min(z0 + SUP * JUNTAS, ciudad.z1); z += SUP) {
+      const g = malla(x, z, SUP, 50, true);
+      const v = P.length / 3;
+      P.push(...g.attributes.position.array);
+      N.push(...g.attributes.normal.array);
+      U.push(...g.attributes.uv.array);
+      const indices = Array.from(g.index.array, i => i + v);
+      baldosas.push({ indices, x: x + SUP / 2, z: z + SUP / 2, X: x, Z: z, on: false, hijos: [] });
+    }
+  }
+
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  g.setIndex(baldosas.flatMap(b => b.indices));
+  g.computeBoundingSphere();
+  const m = new THREE.Mesh(g, matLejos);
+  m.userData.entera = true; // sus baldosas se prenden y apagan: no se parte en trozos
+  escena.add(m);
+  for (const b of baldosas) {
+    b.lejano = { m, baldosas };
+    grupos.sup.push(b);
+  }
+}
+
+/** Deja en la malla lejana solo las baldosas que no están reemplazadas por las de cerca. */
+function rehacerLejano({ m, baldosas }) {
+  const libres = baldosas.filter(b => !b.on);
+  let i = 0;
+  for (const b of libres) {
+    m.geometry.index.array.set(b.indices, i);
+    i += b.indices.length;
+  }
+
+  m.geometry.index.needsUpdate = true;
+  m.geometry.setDrawRange(0, i);
+  m.visible = i > 0;
+}
+
 const FINO = LIVIANO ? 1024 : 2048;
 const MEDIO = LIVIANO ? 512 : 1024; // resolución del suelo cercano: el doble en computador
+const PARTE = LIVIANO ? 240 : 380; // desde dónde el suelo pasa a baldosas chicas
+const NITIDO = LIVIANO ? 340 : 420; // hasta dónde esas baldosas llevan su dibujo propio
 let espera = 0;
 
 export function actualizarSuelo(px, pz) {
   for (const s of grupos.sup) {
     const d = Math.max(Math.abs(s.x - px), Math.abs(s.z - pz)) - SUP / 2;
-    const cerca = d < 380;
+    const cerca = d < PARTE;
     if (cerca && !s.on) {
       s.on = true;
       if (!s.hijos.length) {
@@ -194,12 +244,12 @@ export function actualizarSuelo(px, pz) {
       }
 
       s.hijos.forEach(h => (h.m.visible = true));
-      s.m.visible = false;
+      rehacerLejano(s.lejano);
     }
 
-    if (!cerca && d > 520 && s.on) {
+    if (!cerca && d > PARTE + 140 && s.on) {
       s.on = false;
-      s.m.visible = true;
+      rehacerLejano(s.lejano);
       s.hijos.forEach(h => {
         h.m.visible = false;
         soltar(h);
@@ -209,7 +259,7 @@ export function actualizarSuelo(px, pz) {
     if (s.on) {
       for (const h of s.hijos) {
         const q = Math.hypot(h.x + 100 - px, h.z + 100 - pz);
-        const n = q < 215 ? FINO : q < 420 ? MEDIO : 0;
+        const n = q < 215 ? FINO : q < NITIDO ? MEDIO : 0;
         if (n && !h.q && (h.det < n || (h.det > n && q > 300))) {
           h.q = n;
           cola.push(h);

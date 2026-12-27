@@ -1,4 +1,4 @@
-// Pausa, volumen y barra de carga.
+// Pausa y volumen.
 import { motor } from '../audio/efectos.js';
 import { radio } from '../audio/radio.js';
 import { lienzo } from '../nucleo/escena.js';
@@ -30,8 +30,3 @@ $('#deNuevo').onclick = () => {
 };
 
 $('#volM').oninput = e => radio.volumen(+e.target.value);
-
-export function barra(p, t) {
-  $('#barra i').style.width = p * 100 + '%';
-  $('#jugar').textContent = t;
-}

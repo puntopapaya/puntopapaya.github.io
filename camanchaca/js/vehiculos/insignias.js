@@ -1,24 +1,10 @@
 // Insignias y nombres de cada marca.
 import { THREE } from '../nucleo/motor3d.js';
-import { F, ficha, gen, MODELOS } from './catalogo.js';
+import { carroceria } from './carroceria.js';
+import { ficha, MODELOS } from './catalogo.js';
 
 // insignias: una lámina con el símbolo de cada marca y el nombre de cada modelo
-const MARCAS = [
-  'Mazda',
-  'Toyota',
-  'Nissan',
-  'Honda',
-  'Suzuki',
-  'Kia',
-  'Hyundai',
-  'Renault Samsung',
-  'Dodge',
-  'Chevrolet',
-  'Ford',
-  'Infiniti',
-  'Acura',
-  'Scion',
-];
+const MARCAS = ['Mazda', 'Toyota', 'Nissan', 'Honda', 'Dodge'];
 
 const marca = n => MARCAS.findIndex(m => n.startsWith(m));
 const modelo = n => n.slice(MARCAS[marca(n)].length + 1); // la marca ya va en el símbolo
@@ -71,54 +57,6 @@ const SIM = [
     g.stroke();
   },
   g => {
-    g.beginPath();
-    g.moveTo(88, 34);
-    g.lineTo(50, 8);
-    g.lineTo(14, 34);
-    g.lineTo(66, 66);
-    g.lineTo(50, 78);
-    g.lineTo(28, 62);
-    g.lineTo(12, 68);
-    g.lineTo(50, 94);
-    g.lineTo(88, 66);
-    g.lineTo(36, 34);
-    g.lineTo(50, 24);
-    g.lineTo(72, 40);
-    g.closePath();
-    g.fill();
-  },
-  g => {
-    g.beginPath();
-    g.ellipse(50, 50, 47, 28, 0, 0, 7);
-    g.stroke();
-    g.font = '900 34px Arial';
-    g.textAlign = 'center';
-    g.fillText('KIA', 50, 62);
-  },
-  g => {
-    g.beginPath();
-    g.ellipse(50, 50, 46, 30, 0, 0, 7);
-    g.stroke();
-    g.lineWidth = 10;
-    g.beginPath();
-    g.moveTo(38, 26);
-    g.quadraticCurveTo(36, 56, 26, 72);
-    g.moveTo(74, 28);
-    g.quadraticCurveTo(64, 46, 62, 74);
-    g.moveTo(33, 54);
-    g.quadraticCurveTo(50, 40, 67, 48);
-    g.stroke();
-  },
-  g => {
-    g.beginPath();
-    g.ellipse(50, 50, 46, 30, 0, 0, 7);
-    g.stroke();
-    g.beginPath();
-    g.moveTo(6, 54);
-    g.bezierCurveTo(34, 24, 62, 78, 94, 46);
-    g.stroke();
-  },
-  g => {
     g.font = '900 28px Arial';
     g.fillText('DODGE', 0, 60, 74);
     g.fillStyle = '#c9252b';
@@ -131,65 +69,19 @@ const SIM = [
       g.fill();
     }
   },
-  g => {
-    g.fillStyle = '#d9a92f';
-    g.beginPath();
-    for (const q of [
-      [2, 62], [10, 38], [36, 38], [36, 28], [70, 28], [68, 38], [98, 38], [90, 62], [64, 62], [64, 72],
-      [30, 72], [32, 62],
-    ]) {
-      g.lineTo(...q);
-    }
-
-    g.closePath();
-    g.fill();
-    g.lineWidth = 4;
-    g.stroke();
-  },
-  g => {
-    g.fillStyle = '#1d4a9c';
-    g.beginPath();
-    g.ellipse(50, 50, 47, 25, 0, 0, 7);
-    g.fill();
-    g.lineWidth = 4;
-    g.stroke();
-    g.fillStyle = '#fff';
-    g.font = 'italic 700 32px Georgia';
-    g.textAlign = 'center';
-    g.fillText('Ford', 50, 60);
-  },
-  g => {
-    g.beginPath();
-    g.ellipse(50, 50, 45, 27, 0, 1.9, 7.5);
-    g.stroke();
-    g.beginPath();
-    g.moveTo(34, 78);
-    g.lineTo(50, 34);
-    g.lineTo(66, 78);
-    g.stroke();
-  },
-  g => {
-    g.beginPath();
-    g.ellipse(50, 50, 40, 38, 0, 0, 7);
-    g.stroke();
-    g.beginPath();
-    g.moveTo(32, 80);
-    g.lineTo(46, 20);
-    g.moveTo(68, 80);
-    g.lineTo(54, 20);
-    g.moveTo(38, 60);
-    g.lineTo(62, 60);
-    g.stroke();
-  },
-  g => {
-    g.beginPath();
-    g.ellipse(50, 50, 47, 26, 0, 0, 7);
-    g.stroke();
-    g.font = '900 24px Arial';
-    g.textAlign = 'center';
-    g.fillText('SCION', 50, 59);
-  },
 ];
+
+// altura del símbolo adelante y atrás, su tamaño y dónde va el nombre
+const LUGARES = {
+  demio: { frente: 0.59, cola: 0.8, logo: 0.2, nombre: [-0.3, 0.73] },
+  demio2: { frente: 0.715, cola: 0.8, logo: 0.2, nombre: [-0.3, 0.73] },
+  cube: { frente: 0.735, cola: 0.8, logo: 0.2, nombre: [-0.3, 0.84] },
+  hilux: { frente: 0.85, cola: 1, logo: 0.2, nombre: [-0.5, 1] },
+  vitz: { frente: 0.655, cola: 0.87, logo: 0.17, nombre: [-0.36, 0.82] },
+  fit: { frente: 0.635, cola: 0.9, logo: 0.17, nombre: [-0.36, 0.84] },
+  note: { frente: 0.645, cola: 0.86, logo: 0.17, nombre: [-0.36, 0.8] },
+  patrulla: { frente: 0.72, cola: 0.94, logo: 0.2, nombre: [-0.5, 0.94] },
+};
 
 let mI;
 const GI = {};
@@ -247,8 +139,6 @@ export function insignia(i) {
 
   if (!GI[i]) {
     const m = ficha(i);
-    const s = F[m.f];
-    const a = m.l / 2;
     const P = [];
     const U = [];
     const N_ = [];
@@ -271,54 +161,36 @@ export function insignia(i) {
       }
     };
 
-    const b = marca(m.n);
-    const bk = s.mal || s.belt + s.sub;
-    const [u, v] = celI(b);
-    const at = m.f === 'pick' ? 0.98 : s.mal ? bk - 0.22 : 0.98;
-    const zt = -a - 0.075;
-    const D = gen(i);
-    if (D) {
-      quad(
-        0,
-        D === 'dj' ? 0.59 : D === 'cu' ? 0.735 : D === 'hx' ? 0.85 : 0.715,
-        a + (D === 'de' ? 0 : 0.03),
-        0.2,
-        0.2,
-        0,
-        u,
-        v,
-        128,
-        128,
-      );
-      quad(0, D === 'hx' ? 1.0 : 0.8, -a - 0.01, 0.2, 0.2, 1, u, v, 128, 128);
-      quad(
-        D === 'hx' ? -0.5 : -0.3,
-        D === 'cu' ? 0.84 : D === 'hx' ? 1.0 : 0.73,
-        -a - (D === 'cu' || D === 'hx' ? 0.02 : 0.004),
-        0.22,
-        0.048,
-        1,
-        (i % 4) * 256,
-        256 + Math.floor(i / 4) * 56,
-        256,
-        56,
-      );
-    } else {
-      quad(0, s.nar - 0.1, a + 0.1, 0.31, 0.31, 0, u, v, 128, 128);
-      quad(0, at, zt, 0.31, 0.31, 1, u, v, 128, 128);
-      quad(
-        -0.49,
-        s.mal && m.f !== 'pick' ? bk - 0.42 : 0.87,
-        zt,
-        0.6,
-        0.131,
-        1,
-        (i % 4) * 256,
-        256 + Math.floor(i / 4) * 56,
-        256,
-        56,
-      );
-    }
+    // el frente y la cola tienen curvas: cada lámina se apoya justo sobre la carrocería
+    const malla = new THREE.Mesh(carroceria(i, '#ffffff'), new THREE.MeshBasicMaterial());
+    const rayo = new THREE.Raycaster();
+    const apoyo = (x, y, h, lado) =>
+      Math.max(
+        ...[-0.35, 0, 0.35].map(k => {
+          rayo.set(new THREE.Vector3(x, y + k * h, lado * 5), new THREE.Vector3(0, 0, -lado));
+          return (rayo.intersectObject(malla)[0]?.point.z ?? 0) * lado;
+        }),
+      ) *
+        lado +
+      lado * 0.008;
+
+    const [u, v] = celI(marca(m.n));
+    const L = LUGARES[m.f];
+    quad(0, L.frente, apoyo(0, L.frente, L.logo, 1), L.logo, L.logo, 0, u, v, 128, 128);
+    quad(0, L.cola, apoyo(0, L.cola, L.logo, -1), L.logo, L.logo, 1, u, v, 128, 128);
+    const [x, y] = L.nombre;
+    quad(
+      x,
+      y,
+      apoyo(x, y, 0.05, -1),
+      0.26,
+      0.057,
+      1,
+      (i % 4) * 256,
+      256 + Math.floor(i / 4) * 56,
+      256,
+      56,
+    );
 
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));

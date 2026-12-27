@@ -125,7 +125,6 @@ export function crearTocata(escena, crearPersona, animar, nFam) {
         p.y = altura(p.x, p.z);
         p.salto = (i * 5) % 3;
         p.g.visible = true;
-        p.borde.visible = true;
         publico.push(p);
       });
     },

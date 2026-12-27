@@ -4,7 +4,7 @@ import { altura } from '../../ciudad/relieve.js';
 import { azar, THREE } from '../../nucleo/motor3d.js';
 import { PI } from '../../nucleo/utilidades.js';
 import { detenido } from '../../vehiculos/carroceria.js';
-import { MODELOS } from '../../vehiculos/catalogo.js';
+import { modelo } from '../../vehiculos/catalogo.js';
 import { VERDE } from '../plaza-prat/jardines.js';
 import {
   aire,
@@ -186,7 +186,7 @@ function porticoCasino(escena) {
 
   {
     const [x, z] = al(25.5, -1.9);
-    const i = MODELOS.findIndex(m => m[1] === 'pick');
+    const i = modelo('hilux');
     const e = new THREE.Mesh(detenido(i, '#3a4a5e'), mat);
     e.position.set(x, altura(x, z) + 0.05, z);
     e.rotation.y = R0 + 0.12;

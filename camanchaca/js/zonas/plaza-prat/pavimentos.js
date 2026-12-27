@@ -1,5 +1,6 @@
 // Pavimento de la plaza.
 import { ciudad } from '../../ciudad/datos.js';
+import { conGranoSuelo } from '../../ciudad/texturas.js';
 import { LIVIANO } from '../../nucleo/aparato.js';
 import { azar, THREE } from '../../nucleo/motor3d.js';
 import { pisoPaseo } from '../baquedano/piso.js';
@@ -74,13 +75,15 @@ export function pavimentos(escena, malla, nitidez) {
 
     const m = new THREE.Mesh(
       malla(x, z, tam, 10, false),
-      new THREE.MeshLambertMaterial({
-        map: t,
-        alphaTest: 0.5,
-        polygonOffset: true,
-        polygonOffsetFactor: -2,
-        polygonOffsetUnits: -8,
-      }),
+      conGranoSuelo(
+        new THREE.MeshLambertMaterial({
+          map: t,
+          alphaTest: 0.5,
+          polygonOffset: true,
+          polygonOffsetFactor: -2,
+          polygonOffsetUnits: -8,
+        }),
+      ),
     );
 
     m.position.y = 0.035;

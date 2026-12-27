@@ -261,7 +261,6 @@ export function moverPeatones(dt) {
     const yy = Math.max(0, altura(p.x, p.z), ha < y + 0.5 ? ha : -9);
     p.y = p.y === undefined ? yy : mezclar(p.y, yy, 1 - Math.exp(-14 * dt));
     p.g.visible = true;
-    p.borde.visible = D < 45;
     const pasoA = D < 60 ? 1 : 3;
     p.acu = (p.acu || 0) + dt;
     if ((cuadro + p.id) % pasoA === 0) {

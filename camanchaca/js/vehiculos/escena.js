@@ -1,65 +1,86 @@
-// Autos en la escena: se crean y se apoyan en el terreno.
+// Autos en la escena: se crean, se apoyan en el terreno y cambian de detalle con la distancia.
 import { deNoche, faros } from '../ambiente/noche.js';
 import { altura } from '../ciudad/relieve.js';
-import { escena } from '../nucleo/escena.js';
+import { LIVIANO } from '../nucleo/aparato.js';
+import { cam, escena } from '../nucleo/escena.js';
+import { pinturaConLuz } from '../nucleo/luces.js';
 import { THREE } from '../nucleo/motor3d.js';
+import { ritmo } from '../nucleo/ritmo.js';
 import { carroceria, ruedaDe } from './carroceria.js';
-import { color, ficha as datosAuto, elegir, MODELOS } from './catalogo.js';
+import { color, ficha, elegir } from './catalogo.js';
 import { insignia } from './insignias.js';
-import { silueta } from './siluetas.js';
 
-export const luces = [];
-const mv = new THREE.MeshLambertMaterial({ vertexColors: true });
-const mL = new THREE.MeshLambertMaterial({ color: '#fff3d0', emissive: '#ffe2a0' });
-const mR = new THREE.MeshLambertMaterial({ color: '#a11', emissive: '#ff2a1a' });
+// hasta dónde se dibuja el auto con todos sus detalles
+const CERCA = LIVIANO ? 22 : 45;
 
-luces.push(mL, mR);
-
-const GA = {};
+const pintura = pinturaConLuz({ barniz: true });
+const goma = new THREE.MeshLambertMaterial({ vertexColors: true });
+const vivos = new Set();
 
 export function unAuto(r1 = Math.random(), r2 = Math.random()) {
   const i = elegir(r1);
   return crearAuto(i, color(i, r2));
 }
 
-// la sombra la da una silueta simple, que no se dibuja
-const GS = {};
-const mSb = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
-
 export function crearAuto(mod, tinta) {
-  const f = datosAuto(mod);
-  const k = mod + tinta;
+  const f = ficha(mod);
   const o = new THREE.Group();
-  const [gc, gl, gt] = (GA[k] = GA[k] || carroceria(mod, tinta));
-  const c = new THREE.Mesh(gc, mv);
-  const sb = new THREE.Mesh((GS[MODELOS[mod][1]] ||= silueta(MODELOS[mod][1])), mSb);
-  sb.castShadow = true;
   const cuerpo = new THREE.Group();
-  cuerpo.add(c, sb, new THREE.Mesh(gl, mL), new THREE.Mesh(gt, mR), insignia(mod));
-  o.add(cuerpo);
-  const r = [];
-  for (const z of f.ejes) {
-    for (const x of [-1, 1]) {
-      const g = new THREE.Group();
-      const m = new THREE.Mesh(ruedaDe(mod), mv);
-      m.scale.setScalar(f.rr);
-      g.position.set(x * (f.w / 2 - 0.05), f.rr, z);
-      g.add(m);
-      o.add(g);
-      r.push(g);
+  const caja = new THREE.Mesh(carroceria(mod, tinta), pintura);
+  caja.castShadow = true;
+  const placa = insignia(mod);
+  cuerpo.add(caja, placa);
+  const ruedas = new THREE.InstancedMesh(ruedaDe(mod), goma, 4);
+  ruedas.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, f.rr, 0), f.l / 2);
+  const faro = faros(f.l);
+  o.add(cuerpo, ruedas, faro);
+  escena.add(o);
+  const c = { faro, o, cuerpo, caja, placa, ruedas, x: 0, z: 0, a: 0, v: 0, dir: 0, giro: 0, mod, tinta, ...f };
+  girarRuedas(c);
+  vivos.add(c);
+  return c;
+}
+
+export function quitarAuto(c) {
+  escena.remove(c.o);
+  c.ruedas.dispose();
+  vivos.delete(c);
+}
+
+/** Cambia cada auto entre su versión completa y la de media distancia, que es una sola malla. */
+export function detalleAutos() {
+  const r = CERCA * ritmo.lejos;
+  for (const c of vivos) {
+    if (!c.o.visible) {
+      continue;
+    }
+
+    const cerca = Math.hypot(c.x - cam.position.x, c.z - cam.position.z) < r + (c.ruedas.visible ? 3 : 0);
+    if (cerca !== c.ruedas.visible) {
+      c.ruedas.visible = c.placa.visible = cerca;
+      c.caja.geometry = carroceria(c.mod, c.tinta, cerca ? 0 : 1);
     }
   }
-
-  const faro = faros(f.l);
-  o.add(faro);
-  escena.add(o);
-  return { faro, o, cuerpo, r, x: 0, z: 0, a: 0, v: 0, dir: 0, giro: 0, mod, tinta, ...f };
 }
 
 const nA = new THREE.Vector3();
 const nB = new THREE.Vector3();
 const nC = new THREE.Vector3();
 const mz = new THREE.Matrix4();
+const rueda = new THREE.Object3D();
+rueda.rotation.order = 'YXZ';
+
+function girarRuedas(c) {
+  for (let i = 0; i < 4; i++) {
+    rueda.position.set((i % 2 ? 1 : -1) * (c.w / 2 - 0.1), c.rr, c.ejes[i >> 1]);
+    rueda.rotation.set(c.giro, i < 2 ? c.dir * 0.5 : 0, 0);
+    rueda.scale.setScalar(c.rr);
+    rueda.updateMatrix();
+    c.ruedas.setMatrixAt(i, rueda.matrix);
+  }
+
+  c.ruedas.instanceMatrix.needsUpdate = true;
+}
 
 export function posar(c, dt) {
   const s = Math.sin(c.a);
@@ -81,8 +102,7 @@ export function posar(c, dt) {
   }
 
   c.giro += (c.v * dt) / c.rr;
-  c.r.forEach((g, i) => {
-    g.rotation.y = i < 2 ? c.dir * 0.5 : 0;
-    g.children[0].rotation.x = c.giro;
-  });
+  if (c.ruedas?.visible) {
+    girarRuedas(c);
+  }
 }

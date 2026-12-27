@@ -6,6 +6,7 @@ import { ciudad } from './datos.js';
 import { materialEdificios } from './fachadas.js';
 import { altura } from './relieve.js';
 import { escena } from './suelo.js';
+import { conGrano } from './texturas.js';
 
 const BLD = 400;
 
@@ -231,7 +232,7 @@ let matE;
 let revisa = 0;
 
 export function prepararEdificios() {
-  matE = materialEdificios();
+  matE = conGrano(materialEdificios(), 'float(abs(vF.z - 5.5) < 1. || abs(vF.z - 13.) < .5)');
   const m = new Map();
   for (const b of ciudad.edif) {
     cel(m, Math.floor(b.x / BLD), Math.floor(b.z / BLD), b);

@@ -1,5 +1,6 @@
 // Pavimentos del frente de mar.
 import { malla } from '../../ciudad/suelo.js';
+import { conGranoSuelo } from '../../ciudad/texturas.js';
 import { azar, THREE } from '../../nucleo/motor3d.js';
 import { PI } from '../../nucleo/utilidades.js';
 import { banda, C0, en, FILA, PLAZA, sZ } from './base.js';
@@ -177,13 +178,15 @@ export function pavimentosFrente(escena, nitidez) {
 
     const m = new THREE.Mesh(
       malla(ox, oz, tam, 5, false),
-      new THREE.MeshLambertMaterial({
-        map: t,
-        alphaTest: 0.5,
-        polygonOffset: true,
-        polygonOffsetFactor: -2,
-        polygonOffsetUnits: -8,
-      }),
+      conGranoSuelo(
+        new THREE.MeshLambertMaterial({
+          map: t,
+          alphaTest: 0.5,
+          polygonOffset: true,
+          polygonOffsetFactor: -2,
+          polygonOffsetUnits: -8,
+        }),
+      ),
     );
 
     m.position.y = 0.03;

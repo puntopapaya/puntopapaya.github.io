@@ -67,7 +67,32 @@ let gp = 0;
 const giro0 = gp > 0;
 
 // el frente de cada casa queda recto sobre la línea de la vereda, y los huecos angostos entre vecinas se cierran con la misma casa
-const casonas = (x, z) => z > 62 && z < 898 && x > linea(z, -1) - 14.4 && x < linea(z, 1) + 14.4;
+let ancho = null; // entre qué x cabe todo el paseo: descarta casi todas las consultas sin medir la línea
+
+function casonas(x, z) {
+  ancho ||= [
+    Math.min(33, ...ciudad.paseo.map(q => q[1])) - 14.4,
+    Math.max(54, ...ciudad.paseo.map(q => q[2])) + 14.4,
+  ];
+  return (
+    z > 62 && z < 898 && x > ancho[0] && x < ancho[1] && x > linea(z, -1) - 14.4 && x < linea(z, 1) + 14.4
+  );
+}
+
+const cajas = new WeakMap();
+
+/** Si el punto está en la planta de una casa; primero mira su caja, que es mucho más rápido. */
+function enCasa(x, z, { p }) {
+  let c = cajas.get(p);
+  if (!c) {
+    const X = p.map(u => u[0]);
+    const Z = p.map(u => u[1]);
+    cajas.set(p, (c = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)]));
+  }
+
+  return x >= c[0] && x <= c[1] && z >= c[2] && z <= c[3] && dentro(x, z, p);
+}
+
 const extra = [];
 
 // todas las plantas con el mismo sentido de giro que las originales; si no, los muros se dibujan hacia adentro
@@ -146,7 +171,7 @@ function completarBaquedano() {
   orden.giro = [gp, zona.length];
 
   const ocupa = (x, z, e) =>
-    casonas(x, z) || zona.some(o => o !== e && dentro(x, z, o.p)) || !!cerca(x, z, 0.8);
+    casonas(x, z) || zona.some(o => o !== e && enCasa(x, z, o)) || !!cerca(x, z, 0.8);
 
   for (const c of cruza) {
     for (let i = 1; i < c.p.length; i++) {
@@ -239,8 +264,8 @@ function completarBaquedano() {
                 const [x, z] = W(b + s * (g + 0.3), h);
                 if (
                   casonas(x, z) ||
-                  zona.some(o => dentro(x, z, o.p)) ||
-                  extra.some(o => dentro(x, z, o.p))
+                  zona.some(o => enCasa(x, z, o)) ||
+                  extra.some(o => enCasa(x, z, o))
                 ) {
                   tope = true;
                 } else if (cerca(x, z, 0.8)) {
@@ -318,7 +343,7 @@ function completarFrentes(cruza, zona) {
             } else if (casonas(x, z)) {
               b = 1;
             } else {
-              b = zona.find(o => dentro(x, z, o.p)) || extra.find(o => dentro(x, z, o.p)) || 0;
+              b = zona.find(o => enCasa(x, z, o)) || extra.find(o => enCasa(x, z, o)) || 0;
             }
           }
 

@@ -5,7 +5,7 @@ import { acotar, mezclar, PI } from '../nucleo/utilidades.js';
 import { caminata, soltura } from './caminata.js';
 import { crearPersona as hacerPersona } from './persona.js';
 
-export const crearPersona = (id, o) => hacerPersona(escena, id, false, o);
+export const crearPersona = (id, o) => hacerPersona(escena, id, o);
 
 export function moverYo(p, dt) {
   // postura: correr, saltar, trepar, impulsarse y rodar
@@ -209,5 +209,4 @@ export function correrOtro(p, v, dt, E = 'pie') {
   p.gi = E === 'mortal' ? g : mezclar(p.gi > 3 ? p.gi - PI * 2 : p.gi || 0, g, 1 - Math.exp(-13 * dt));
   p.g.rotation.set(p.gi, p.a, 0);
   p.g.position.set(p.x, p.y + h, p.z);
-  p.borde.visible = true;
 }

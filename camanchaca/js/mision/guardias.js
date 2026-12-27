@@ -12,15 +12,6 @@ import { parkour } from './emboscadas.js';
 import { mision } from './estado.js';
 import { dif, hyJ, hyp } from './mision.js';
 
-export const UNI = {
-  ropa: '#3f6b4a',
-  pant: '#25382c',
-  larga: 1,
-  gorro: 'jockey',
-  cap: '#25382c',
-  franja: '#cfe24a',
-};
-
 // campo de visión en el piso
 export function vista(r, a) {
   const g = new THREE.CircleGeometry(r, 18, PI / 2 - a, a * 2).rotateX(-PI / 2).scale(1, 1, -1);

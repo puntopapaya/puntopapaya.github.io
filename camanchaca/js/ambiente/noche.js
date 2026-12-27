@@ -1,7 +1,6 @@
 // Noche normal: luna suave y luz cálida de faroles, ventanas y autos.
 import { altura } from '../ciudad/relieve.js';
 import { THREE } from '../nucleo/motor3d.js';
-import { contorno } from '../personajes/materiales.js';
 import { TEATRO } from '../zonas/plaza-prat/medidas.js';
 
 // focos de la fachada del teatro: luz que sube desde la terraza y se pierde hacia arriba
@@ -202,7 +201,6 @@ export function crearNoche({ sc, rd, cam, FAROLES, LIV }) {
   const [ex, ez, ea] = TEATRO;
   escena.position.set(ex + Math.sin(ea) * 9.5, altura(ex, ez) + 6, ez + Math.cos(ea) * 9.5);
   sc.add(escena);
-  const antes = { con: contorno.clone() };
 
   const N = {
     on: false,
@@ -211,10 +209,7 @@ export function crearNoche({ sc, rd, cam, FAROLES, LIV }) {
       foco.value = v ? 0.62 : 0;
       escena.intensity = v ? 42 : 0;
       haz.visible = v;
-      if (v) {
-        contorno.set('#100e12');
-      } else {
-        contorno.copy(antes.con);
+      if (!v) {
         soltar();
       }
     },

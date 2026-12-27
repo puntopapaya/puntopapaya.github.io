@@ -1,10 +1,9 @@
 // Arranque del juego: carga los datos, construye Iquique y mueve cada cuadro.
 import './jugador/controles.js';
-import { ambiente, hc, ponerHora, ponerModo } from './ambiente/hora.js';
+import { ambiente, aplicarModo, hc, ponerHora } from './ambiente/hora.js';
 import { crearNoche } from './ambiente/noche.js';
-import { audio } from './audio/efectos.js';
 import { radio } from './audio/radio.js';
-import { adornos, crearAdornos, siluetas } from './ciudad/adornos.js';
+import { adornos, siluetas } from './ciudad/adornos.js';
 import { ajustarAvenida } from './ciudad/ajuste-avenida.js';
 import { unificarAnchos } from './ciudad/ajuste-calles.js';
 import { ordenarCasas } from './ciudad/ajuste-casas.js';
@@ -19,11 +18,14 @@ import { mapaCanvas } from './ciudad/pintura.js';
 import { calleCerrada, quitarLejanas, recortarCiudad } from './ciudad/recorrido.js';
 import { altura } from './ciudad/relieve.js';
 import { actualizarSuelo, crearSuelo, malla } from './ciudad/suelo.js';
+import { cargarTexturas, prepararTerreno, texturizar } from './ciudad/texturas.js';
+import { cargarVerdor } from './ciudad/verdor.js';
 import { trocear } from './ciudad/trozos.js';
-import { barra } from './interfaz/menu.js';
+import { barra, ciudadLista } from './interfaz/carga.js';
 import { dibujarMinimapa } from './interfaz/minimapa.js';
 import { actualizarPanel } from './interfaz/panel.js';
-import { fotos, portada, soltarVitrina, tomar } from './interfaz/seleccion.js';
+import { alElegir, ponerModo, soltarVitrina } from './interfaz/seleccion.js';
+import { portada } from './interfaz/vista-portada.js';
 import { camara } from './jugador/camara.js';
 import { caminar } from './jugador/caminar.js';
 import { manejar, suelto } from './jugador/conducir.js';
@@ -36,15 +38,15 @@ import { medirRitmo, pasosDe, ritmo } from './nucleo/ritmo.js';
 import { techo } from './nucleo/solidos.js';
 import { $, mezclar, PI } from './nucleo/utilidades.js';
 import { animar, correrOtro, crearPersona } from './personajes/animacion.js';
+import { cargarPersonajes } from './personajes/armar.js';
 import { ELENCO } from './personajes/elenco.js';
-import { cargarEsculpido } from './personajes/esculpido.js';
-import { molde } from './personajes/modelo.js';
 import { genteLejana } from './personajes/persona.js';
 import { armarSonido } from './tocata/sonido.js';
 import { crearTocata } from './tocata/tocata.js';
 import { moverTrafico, nuevoTrafico, trafico } from './transito/autos.js';
 import { moverPeatones, peatones } from './transito/peatones.js';
 import { MODELOS } from './vehiculos/catalogo.js';
+import { cargarAutos } from './vehiculos/carroceria.js';
 import { crearAuto } from './vehiculos/escena.js';
 import { ajustarAvenidaPrat, parque } from './zonas/avenida-prat/avenida-prat.js';
 import { ponerBaquedano } from './zonas/baquedano/paseo.js';
@@ -184,7 +186,7 @@ function paso(demora, t) {
     }
   }
 
-  if (LIVIANO && jugador.modo === 'juego') {
+  if (jugador.modo === 'juego') {
     genteLejana(ritmo.lejos);
   }
 
@@ -233,34 +235,51 @@ const AJUSTES = [
   recortarCiudad,
 ];
 
-const respiro = () => new Promise(listo => setTimeout(listo, 20));
+/** Deja que la portada responda entre un paso y otro; un temporizador se frena si la pestaña queda atrás. */
+function respiro() {
+  return new Promise(listo => {
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = () => {
+      port1.close();
+      listo();
+    };
+    port2.postMessage(0);
+  });
+}
 
-/** Construye la ciudad completa: suelo, edificios, mar y cada zona. El orden importa: unas zonas despejan lo que dejan otras. */
-function construirCiudad() {
+/** Construye la ciudad por pasos: suelo, edificios, mar y cada zona. El orden importa: unas zonas despejan lo que dejan otras. */
+async function construirCiudad() {
   const nitidez = renderizador.capabilities.getMaxAnisotropy();
-  crearSuelo(escena, nitidez);
-  prepararEdificios();
   const lado = tactil ? 1950 : 3900;
-  partida.plano = mapaCanvas(lado, true);
+  const pasos = [
+    () => crearSuelo(escena, nitidez),
+    prepararEdificios,
+    () => (partida.plano = mapaCanvas(lado, true)),
+    () => (partida.mar = crearMar(escena)),
+    hileras,
+    () => ponerMonumentos(escena),
+    () => ponerBaquedano(escena),
+    () => plaza21(escena, nitidez),
+    () => cavancha2(escena, nitidez),
+    () => liceo(escena),
+    () => frente(escena, nitidez),
+    () => parque(escena, nitidez),
+    () => extra.unshift(letrerosPaseo, letrerosPlaya, letrerosBrava),
+    () => ponerLetreros(escena),
+    () => pavimentos(escena, malla, nitidez),
+    () => paseo(escena, nitidez),
+    despejar,
+    () => playaBrava(escena),
+    () => playaCavancha(escena),
+    () => caleta(escena),
+    () => armarSonido(escena),
+  ];
   partida.escalaPlano = lado / (ciudad.x1 - ciudad.x0);
-  partida.mar = crearMar(escena);
-  hileras();
-  ponerMonumentos(escena);
-  ponerBaquedano(escena);
-  plaza21(escena, nitidez);
-  cavancha2(escena, nitidez);
-  liceo(escena);
-  frente(escena, nitidez);
-  parque(escena, nitidez);
-  extra.unshift(letrerosPaseo, letrerosPlaya, letrerosBrava);
-  ponerLetreros(escena);
-  pavimentos(escena, malla, nitidez);
-  paseo(escena, nitidez);
-  despejar();
-  playaBrava(escena);
-  playaCavancha(escena);
-  caleta(escena);
-  armarSonido(escena);
+  for (const [i, paso] of pasos.entries()) {
+    paso();
+    barra(0.5 + (0.38 * i) / pasos.length, 'Levantando Iquique');
+    await respiro();
+  }
 }
 
 /** Saca árboles y faroles de las calles y los cruces; los que caen en una senda se corren al pasto. */
@@ -319,22 +338,20 @@ function aligerarMallas() {
   }
 }
 
-async function crearElenco() {
+function crearElenco() {
   for (const e of ELENCO) {
-    const malla = e.malla && (await cargarEsculpido(e.malla).catch(console.warn));
-    e.p = crearPersona(1, malla ? { malla } : e.o);
+    e.p = crearPersona(1, e.o);
     e.p.g.visible = false;
   }
+}
 
-  fotos();
-  tomar(partida.quien);
+/** El personaje elegido en la portada pasa a ser el del jugador. */
+function tomarPersonaje(i) {
+  ELENCO.forEach(e => (e.p.g.visible = false));
+  partida.yo = ELENCO[i].p;
 }
 
 function crearGente() {
-  if (LIVIANO) {
-    molde.finura = 0.62; // los demás se ven de más lejos que el protagonista
-  }
-
   for (let i = 0; i < (MINIMO ? 8 : LIVIANO ? 12 : 26); i++) {
     peatones.push(crearPersona(i + 2));
   }
@@ -360,9 +377,6 @@ function mostrarRecord() {
 /** Sale de la portada y empieza el robo en la Plaza Prat. */
 function empezar() {
   soltarVitrina();
-  audio();
-  radio.iniciar();
-  $('#volM').value = $('#radVol').value;
   jugador.modo = 'juego';
   $('#inicio').hidden = true;
   $('#hud').hidden = false;
@@ -377,22 +391,22 @@ function empezar() {
   lienzo.focus();
 }
 
-async function arrancar() {
-  await cargar(barra, AJUSTES);
-  await respiro();
-  construirCiudad();
+/** Carga y arma todo; al final llegan las fotos del fondo y las texturas, cuando ya se puede jugar. */
+export async function arrancar() {
+  await Promise.all([cargar(barra, AJUSTES), cargarAutos(), cargarPersonajes(), cargarVerdor()]);
+  prepararTerreno();
+  await construirCiudad();
+  texturizar(escena);
   despejarCalles();
   quitarLejanas(escena);
   anotarSolidos();
-  await crearFondo(escena, renderizador.capabilities.getMaxAnisotropy());
+  await respiro();
   if (LIVIANO) {
     trocear(escena);
   }
 
-  crearAdornos();
   prepararZonas(escena);
-  await crearElenco();
-  ponerHora();
+  crearElenco();
   if (LIVIANO) {
     aligerarMallas();
   }
@@ -401,20 +415,18 @@ async function arrancar() {
   await respiro();
   crearGente();
   partida.noche = crearNoche({ sc: escena, rd: renderizador, cam, FAROLES, LIV: LIVIANO });
-  document.querySelectorAll('[data-modo]').forEach(b => (b.onclick = () => ponerModo(b.dataset.modo)));
-  ponerModo(partida.modo);
+  alElegir(tomarPersonaje, aplicarModo);
+  ajustar();
   ciudad.listo = true;
   requestAnimationFrame(ciclo);
-  barra(1, 'Jugar');
-  $('#jugar').disabled = false;
+  barra(1, ' ');
   mostrarRecord();
-  $('#jugar').onclick = empezar;
+  ciudadLista(empezar);
+  const nitidez = renderizador.capabilities.getMaxAnisotropy();
+  await Promise.all([crearFondo(escena, nitidez), cargarTexturas(nitidez)]).catch(e =>
+    console.warn('Se juega sin los detalles del fondo:', e.message),
+  );
 }
-
-arrancar().catch(e => {
-  console.error(e);
-  $('#jugar').textContent = 'No se pudo cargar. Recarga la página';
-});
 
 // acceso desde la consola del navegador, para probar y medir
 window.camanchaca = {

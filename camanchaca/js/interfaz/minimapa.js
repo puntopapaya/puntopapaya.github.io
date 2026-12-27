@@ -64,8 +64,8 @@ function planta(g, x, z, r, px) {
   g.lineWidth = Math.min(1, 0.8 * px);
   g.lineJoin = 'round';
   for (const [k, f, b] of [
-    ['b', '#535d64', '#6b767d'],
-    ['t', '#7c8990', '#a3afb5'],
+    ['b', '#3d5664', '#587685'],
+    ['t', '#5d7c8c', '#8fb0bd'],
   ]) {
     g.fillStyle = f;
     g.strokeStyle = b;
@@ -139,7 +139,7 @@ export function dibujarMinimapa() {
   g.beginPath();
   g.arc(C_, C_, rad, 0, 7);
   g.clip();
-  g.fillStyle = '#264e62';
+  g.fillStyle = '#1b5f74';
   g.fillRect(0, 0, n, n);
   g.translate(C_, cy);
   g.rotate(rot);
@@ -198,7 +198,7 @@ export function dibujarMinimapa() {
   g.arc(C_, C_, rad + 3, 0, 7);
   g.stroke();
   g.lineWidth = 2.5;
-  g.strokeStyle = '#d8b46a';
+  g.strokeStyle = '#e3b75c';
   for (const k of [-4, 9]) {
     g.beginPath();
     g.arc(C_, C_, rad + k, 0, 7);
@@ -226,14 +226,14 @@ export function dibujarMinimapa() {
     const x = C_ + Math.sin(rot) * (rad - 4);
     const y = C_ - Math.cos(rot) * (rad - 4);
     g.fillStyle = '#0a1d24';
-    g.strokeStyle = '#d8b46a';
+    g.strokeStyle = '#e3b75c';
     g.lineWidth = 2;
     g.beginPath();
     g.arc(x, y, 17, 0, 7);
     g.fill();
     g.stroke();
     g.fillStyle = '#f6ead0';
-    g.font = '400 24px Marcellus,serif';
+    g.font = '800 21px Montserrat, sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillText('N', x, y + 1);

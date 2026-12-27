@@ -43,7 +43,7 @@ export function medirRitmo(real) {
   demora = 0.017;
 }
 
-export function ponerNivel(n) {
+function ponerNivel(n) {
   Object.assign(ritmo, NIVELES[n], { nivel: n });
   partida.calidad = Math.min(partida.calidad, ritmo.nitidez);
   anchoSombra(ritmo.sombra);

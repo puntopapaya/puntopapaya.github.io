@@ -48,7 +48,8 @@ function partir(o) {
 
 export function trocear(escena) {
   for (const o of [...escena.children]) {
-    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.visible || Array.isArray(o.material)) {
+    const fija = o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !Array.isArray(o.material);
+    if (!fija || o.userData.entera || !o.visible) {
       continue;
     }
 

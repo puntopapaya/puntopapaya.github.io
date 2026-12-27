@@ -20,6 +20,7 @@ export function linea(z, s) {
 // tabla horizontal en los muros, sin texturas ajenas
 export function tabla() {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  m.userData.madera = true;
   m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nvarying float vTy; varying float vTn;')

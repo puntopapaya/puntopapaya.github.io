@@ -1,25 +1,14 @@
-// Los detalles lejanos se cambian por siluetas.
+// Los detalles lejanos se cambian por versiones simples.
 import { LIVIANO } from '../nucleo/aparato.js';
 import { THREE } from '../nucleo/motor3d.js';
 import { ritmo } from '../nucleo/ritmo.js';
-import { MODELOS } from '../vehiculos/catalogo.js';
-import { silueta } from '../vehiculos/siluetas.js';
+import { carroceria } from '../vehiculos/carroceria.js';
 
 const G = [];
-const sil = new Map();
 const matS = new THREE.MeshLambertMaterial({ vertexColors: true });
 let ux = 1e9;
 let uz = 1e9;
 let ul = 1; // último acortamiento aplicado
-
-function formaDe(i) {
-  const f = MODELOS[i][1];
-  if (!sil.has(f)) {
-    sil.set(f, silueta(f));
-  }
-
-  return sil.get(f);
-}
 
 // I: malla de instancias ya armada; simple: geometría lejana; r1: hasta dónde va completa; r2: hasta dónde se ve
 export function porDistancia(I, { simple, matS: mS = I.material, color, r1 = 45, r2 = 420 }) {
@@ -43,7 +32,7 @@ export function porDistancia(I, { simple, matS: mS = I.material, color, r1 = 45,
 }
 
 export const autosLejos = (I, mod, color) =>
-  porDistancia(I, { simple: formaDe(mod), matS, color, r1: 38, r2: 460 });
+  porDistancia(I, { simple: carroceria(mod, '#fff', 2), matS, color, r1: 38, r2: 460 });
 
 // un auto suelto usa el mismo recurso con una sola instancia
 export function autoSuelto(o, mod, color) {

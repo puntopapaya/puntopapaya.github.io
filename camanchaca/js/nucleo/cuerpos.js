@@ -7,14 +7,23 @@ const T_ = C * N;
 const hojas = new Map();
 const LL = (x, z) => Math.floor(x / T_) + Math.floor(z / T_) * 4096;
 
+let ultima = { k: null, h: null }; // los puntos seguidos casi siempre caen en la misma hoja
+
 function pon(x, z, y) {
-  const k = LL(x, z);
-  let h = hojas.get(k);
-  if (!h) {
-    hojas.set(k, (h = new Float32Array(N * N).fill(-99)));
+  const a = Math.floor(x / T_);
+  const b = Math.floor(z / T_);
+  const k = a + b * 4096;
+  if (ultima.k !== k) {
+    let h = hojas.get(k);
+    if (!h) {
+      hojas.set(k, (h = new Float32Array(N * N).fill(-99)));
+    }
+
+    ultima = { k, h };
   }
 
-  const i = Math.floor((x - Math.floor(x / T_) * T_) / C) + Math.floor((z - Math.floor(z / T_) * T_) / C) * N;
+  const { h } = ultima;
+  const i = Math.floor((x - a * T_) / C) + Math.floor((z - b * T_) / C) * N;
   if (y > h[i]) {
     h[i] = y;
   }

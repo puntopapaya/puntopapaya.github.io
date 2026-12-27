@@ -1,19 +1,9 @@
 // Fondo de la parte cerrada: fotos de los edificios reales, sacadas del mismo juego con la ciudad completa.
 import { LIVIANO } from '../nucleo/aparato.js';
+import { abrirImagen } from '../nucleo/descargas.js';
 import { THREE } from '../nucleo/motor3d.js';
 import { noche } from './fachadas.js';
 import { enRecorrido } from './recorrido.js';
-
-const CARPETA = 'datos/fondo/';
-
-function abrirImagen(archivo) {
-  return new Promise((listo, falla) => {
-    const imagen = new Image();
-    imagen.onload = () => listo(imagen);
-    imagen.onerror = falla;
-    imagen.src = CARPETA + archivo;
-  });
-}
 
 /** Textura de una foto; en el teléfono se achica a la mitad para cuidar la memoria. */
 function textura(imagen, nitidez) {
@@ -66,11 +56,12 @@ function armarPaneles({ escala, ancho, alto, tramos }) {
   return g;
 }
 
+/** Llega cuando ya se puede jugar: mientras tanto, detrás de las cuadras se ve el cielo. */
 export async function crearFondo(escena, nitidez) {
   const [datos, ciudad, ventanas] = await Promise.all([
-    fetch(CARPETA + 'tramos.json').then(r => r.json()),
-    abrirImagen('ciudad.webp'),
-    abrirImagen('ventanas.jpg'),
+    fetch('datos/fondo/tramos.json').then(r => r.json()),
+    abrirImagen('fondo/ciudad.webp'),
+    abrirImagen('fondo/ventanas.jpg'),
   ]);
 
   const material = new THREE.MeshLambertMaterial({

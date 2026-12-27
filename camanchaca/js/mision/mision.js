@@ -8,13 +8,13 @@ import { Pieza } from '../nucleo/pieza.js';
 import { acotar, mezclar, PI } from '../nucleo/utilidades.js';
 import { animar, crearPersona } from '../personajes/animacion.js';
 import { sentido } from '../transito/autos.js';
-import { MODELOS } from '../vehiculos/catalogo.js';
+import { modelo } from '../vehiculos/catalogo.js';
 import { crearAuto } from '../vehiculos/escena.js';
 import { borde } from '../zonas/baquedano/piso.js';
 import { corrida, iniciarCorrida } from './corrida.js';
 import { corredor, mision } from './estado.js';
 import { dondeNace, fuga, iniciarFuga } from './fuga.js';
-import { aY, UNI, vista } from './guardias.js';
+import { aY, vista } from './guardias.js';
 import { crearPanel } from './panel.js';
 import { balizaTecho, clavos, modeloMoto, patrulla } from './patrullas.js';
 import { ajustarDemio, chocarDemio, limpiar } from './persecucion.js';
@@ -23,7 +23,7 @@ import { iniciarRobo, inicioDemio, robo } from './robo.js';
 
 export const dif = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 export const hyp = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-export const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
 
 function hacer(p, escena) {
   const m = new THREE.Mesh(p.geo(), mat);
@@ -218,7 +218,7 @@ function trazarRecorrido() {
 function crearGuardias() {
   mision.dueno = crearPersona(410, { ropa: '#f0c419', pant: '#2f4a6b', gorro: 'gafas', barba: 1 });
   mision.pacos = Array.from({ length: LIVIANO ? 4 : 5 }, (_, i) => {
-    const p = crearPersona(500 + i * 8, UNI);
+    const p = crearPersona(500 + i * 8, { uniforme: 'paco', bigote: i % 3 === 1, g: 1.04 });
     p.v = 0;
     p.caido = 0;
     return p;
@@ -284,10 +284,9 @@ function crearChumbeques() {
 
 /** El Demio, las patrullas, las motos y las barreras. */
 function crearVehiculos() {
-  mision.demio = crearAuto(0, '#a8141f');
+  mision.demio = crearAuto(modelo('demio'), '#a8141f');
   mision.demio.max = 52;
   mision.demio.ac = 1.35;
-  mision.modeloPatrulla = MODELOS.findIndex(m => m[0] === 'Dodge Charger');
   mision.autos = Array.from({ length: LIVIANO ? 3 : 4 }, patrulla);
   mision.motos = Array.from({ length: LIVIANO ? 1 : 2 }, (_, i) => {
     const o = new THREE.Group();
@@ -297,8 +296,7 @@ function crearVehiculos() {
     cuerpo.add(m);
     o.add(cuerpo);
     escena.add(o);
-    const p = crearPersona(560 + i * 8, { ...UNI, ropa: '#cfe24a' });
-    p.borde.visible = false;
+    const p = crearPersona(560 + i * 8, { uniforme: 'motorista', bigote: i % 2 });
     cuerpo.add(p.g);
     p.g.position.set(0, 0.02, -0.32);
     p.g.rotation.set(0.22, 0, 0);

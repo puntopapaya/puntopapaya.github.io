@@ -1,7 +1,5 @@
 // Ciclo de caminata y soltura del cuerpo.
-import { mezclar, PI } from '../nucleo/utilidades.js';
-import { suavizar } from './modelo.js';
-import { cl } from './rasgos.js';
+import { acotar, mezclar, PI, suavizar } from '../nucleo/utilidades.js';
 
 // caminata: las piernas siguen el ciclo real (talón, apoyo, despegue, vuelo) y la cadera baja lo justo para que el pie de apoyo quede en el suelo
 function camp(x, c, w) {
@@ -11,7 +9,7 @@ function camp(x, c, w) {
 }
 
 export function caminata(p, v, dt, t) {
-  const A = cl(v / 1.45, 0, 1.25);
+  const A = acotar(v / 1.45, 0, 1.25);
   const W = suavizar(0.05, 0.5, v);
   const zanc = (1.02 + 0.24 * Math.min(v, 3)) * p.esc;
   p.f = (p.f + ((v * dt) / zanc) * 2 * PI) % (2 * PI);
@@ -88,7 +86,7 @@ export function soltura(p, dt) {
   for (let i = 0; i < 2; i++) {
     p.pie[i].rotation.x = mezclar(
       p.pie[i].rotation.x,
-      cl(-(p.L[i].rotation.x + p.R[i].rotation.x) * 0.55, -0.6, 0.7),
+      acotar(-(p.L[i].rotation.x + p.R[i].rotation.x) * 0.55, -0.6, 0.7),
       k,
     );
   }
