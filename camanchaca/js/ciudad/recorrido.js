@@ -68,25 +68,21 @@ export function calleCerrada({ x, z }) {
   return true;
 }
 
-/** Deja solo las calles, casas, manzanas y árboles de la parte abierta. */
+/**
+ * Deja solo las casas de la parte abierta. Las calles, manzanas y cruces no se tocan: si se saca una calle,
+ * las que la cruzan pierden su esquina y su paso peatonal. Fuera del recorrido solo se marcan como cerradas.
+ */
 export function recortarCiudad() {
   abiertas = ciudad.calles.filter(c => CALLES_ACTIVAS.includes(c.nom));
 
   const toca = ({ p }) => p.some(([x, z]) => enRecorrido(x, z));
-  ciudad.calles = ciudad.calles.filter(toca);
-  ciudad.manzanas = ciudad.manzanas.filter(toca);
-  ciudad.edif = ciudad.edif.filter(e => enRecorrido(e.x, e.z));
-  ciudad.arboles = ciudad.arboles.filter(([x, z]) => enRecorrido(x, z));
-
-  const visibles = new Set(ciudad.calles);
-  for (const nodo of ciudad.nodos.values()) {
-    const quedan = nodo.a.filter(([calle]) => visibles.has(calle));
-    nodo.cortado = quedan.length < nodo.a.length;
-    nodo.a = quedan;
+  ciudad.edif = ciudad.edif.filter(toca);
+  for (const calle of ciudad.calles) {
+    calle.cerrada = !toca(calle);
   }
 }
 
-/** Saca de la escena las piezas hechas a mano que quedan fuera de la parte abierta y libera su memoria. */
+/** Saca de la escena las piezas hechas a mano que quedan completas fuera de la parte abierta y libera su memoria. */
 export function quitarLejanas(escena) {
   const MAYOR = 300; // el suelo, el mar y los cerros son más grandes y siempre se ven
   for (const o of [...escena.children]) {
@@ -100,7 +96,7 @@ export function quitarLejanas(escena) {
 
     const { center, radius } = o.geometry.boundingSphere;
     const [x, z] = [center.x + o.position.x, center.z + o.position.z];
-    if (radius < MAYOR && !enRecorrido(x, z, -radius * 0.3)) {
+    if (radius < MAYOR && !enRecorrido(x, z, -radius - 10)) {
       escena.remove(o);
       o.geometry.dispose();
     }

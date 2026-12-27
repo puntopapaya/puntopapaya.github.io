@@ -403,7 +403,7 @@ export function mapaCanvas(w, estilo) {
   }
 
   g.lineCap = g.lineJoin = 'round';
-  for (const k of ciudad.calles) {
+  for (const k of ciudad.calles.filter(c => !estilo || !c.cerrada)) {
     camino(g, k.p, ciudad.x0, ciudad.z0, s);
     g.strokeStyle = estilo ? (k.nom.startsWith('AV') ? '#e9dcb8' : '#8f999f') : 'rgba(70,70,74,.75)';
     g.lineWidth = estilo ? (k.nom.startsWith('AV') ? 4.4 : 2.4) : k.hw * 2 * s;

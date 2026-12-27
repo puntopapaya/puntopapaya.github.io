@@ -232,7 +232,7 @@ export function moverTrafico(dt) {
         if (sentido(i.q)) {
           i.s = acotar(i.s, 0, i.q.L);
           c.v = 0;
-          if (n.cortado || !seVe(c.x, c.z)) {
+          if (!seVe(c.x, c.z)) {
             nuevoTrafico(c);
           }
 

@@ -53,7 +53,7 @@ Después se abre `http://localhost:8000`. Con `?liviano` al final de la direcci�
 
 ## Qué parte de la ciudad se ve
 
-Por ahora está abierto solo el recorrido de la misión: Plaza Prat, Paseo Baquedano y la costanera hasta Bajo Molle. El resto de la ciudad sigue en los datos, pero no se carga.
+Por ahora está abierto solo el recorrido de la misión: Plaza Prat, Paseo Baquedano y la costanera hasta Bajo Molle. Las calles y cruces están completos en toda la ciudad; fuera del recorrido solo se esconden las casas.
 
 Para abrir otra calle principal se agrega su nombre a `CALLES_ACTIVAS`, en `js/ciudad/recorrido.js`. Ahí mismo se cambia cuántos metros se ven a cada lado.
 

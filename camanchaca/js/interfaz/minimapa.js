@@ -85,7 +85,9 @@ function vias(g, x, z, r, px) {
   for (let i = ci - n; i <= ci + n; i++) {
     for (let j = cj - n; j <= cj + n; j++) {
       for (const c of callesEn(i, j)) {
-        L.add(c);
+        if (!c.cerrada) {
+          L.add(c);
+        }
       }
     }
   }
