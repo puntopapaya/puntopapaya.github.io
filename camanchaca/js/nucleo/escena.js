@@ -13,7 +13,7 @@ export const renderizador = new THREE.WebGLRenderer({
 
 renderizador.shadowMap.enabled = true;
 
-renderizador.shadowMap.type = THREE.PCFSoftShadowMap;
+renderizador.shadowMap.type = LIVIANO ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 
 renderizador.shadowMap.autoUpdate = false;
 
@@ -50,6 +50,12 @@ sol.castShadow = !MINIMO;
 sol.shadow.mapSize.set(LIVIANO ? 1024 : 2048, LIVIANO ? 1024 : 2048);
 
 Object.assign(sol.shadow.camera, { left: -95, right: 95, top: 95, bottom: -95, near: 1, far: 900 });
+
+/** Medio ancho, en metros, de la zona con sombras alrededor del jugador. */
+export function anchoSombra(m) {
+  Object.assign(sol.shadow.camera, { left: -m, right: m, top: m, bottom: -m });
+  sol.shadow.camera.updateProjectionMatrix();
+}
 
 sol.shadow.bias = -0.00012;
 

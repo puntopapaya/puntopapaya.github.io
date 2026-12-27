@@ -1,6 +1,7 @@
 // Los detalles lejanos se cambian por siluetas.
 import { LIVIANO } from '../nucleo/aparato.js';
 import { THREE } from '../nucleo/motor3d.js';
+import { ritmo } from '../nucleo/ritmo.js';
 import { MODELOS } from '../vehiculos/catalogo.js';
 import { silueta } from '../vehiculos/siluetas.js';
 
@@ -9,6 +10,7 @@ const sil = new Map();
 const matS = new THREE.MeshLambertMaterial({ vertexColors: true });
 let ux = 1e9;
 let uz = 1e9;
+let ul = 1; // último acortamiento aplicado
 
 function formaDe(i) {
   const f = MODELOS[i][1];
@@ -94,21 +96,22 @@ export function prepararZonas(escena) {
         x: c.x,
         z: c.z,
         r: g.boundingSphere.radius,
-        l: Math.max(450, h * 70) * (LIVIANO ? 0.7 : 1),
+        l: LIVIANO ? Math.min(900, Math.max(240, h * 50)) : Math.max(450, h * 70),
       });
     }
   }
 }
 
 export function actualizarLejania(x, z) {
-  if (Math.hypot(x - ux, z - uz) < 6) {
+  if (Math.hypot(x - ux, z - uz) < 6 && ul === ritmo.lejos) {
     return;
   }
 
   ux = x;
   uz = z;
+  ul = ritmo.lejos;
   for (const q of Z) {
-    q.o.visible = Math.hypot(q.x - x, q.z - z) - q.r < q.l;
+    q.o.visible = Math.hypot(q.x - x, q.z - z) - q.r < q.l * ul;
   }
 
   for (const g of G) {
@@ -116,9 +119,9 @@ export function actualizarLejania(x, z) {
     const l = [];
     for (let i = 0; i < g.n; i++) {
       const d = Math.hypot(g.A[i * 16 + 12] - x, g.A[i * 16 + 14] - z);
-      if (d < g.r1) {
+      if (d < g.r1 * ul) {
         c.push(i);
-      } else if (d < g.r2) {
+      } else if (d < g.r2 * ul) {
         l.push(i);
       }
     }

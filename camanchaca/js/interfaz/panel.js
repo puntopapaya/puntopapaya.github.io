@@ -42,10 +42,11 @@ export function actualizarPanel() {
   };
 
   pon('Space', jugador.auto ? 'Derrape' : jugador.sigilo ? '' : 'Saltar');
-  pon('ShiftLeft', jugador.auto ? 'Turbo' : 'Correr');
+  pon('ShiftLeft', jugador.auto ? 'Turbo' : jugador.cansado ? 'Sin aire' : 'Correr');
   pon('KeyV', jugador.auto || jugador.sigilo ? '' : 'Barrida');
   pon('KeyE', partida.mision.boton());
   b('ShiftLeft').setAttribute('aria-pressed', !!teclas.ShiftLeft);
+  b('ShiftLeft').classList.toggle('sin-aire', !jugador.auto && !!jugador.cansado);
   b('KeyE').classList.toggle('late', !!partida.mision.puede && partida.mision.fase === 'robo');
   if (mezcla) {
     let m = 1e9;

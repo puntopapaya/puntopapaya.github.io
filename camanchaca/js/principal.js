@@ -19,6 +19,7 @@ import { mapaCanvas } from './ciudad/pintura.js';
 import { calleCerrada, quitarLejanas, recortarCiudad } from './ciudad/recorrido.js';
 import { altura } from './ciudad/relieve.js';
 import { actualizarSuelo, crearSuelo, malla } from './ciudad/suelo.js';
+import { trocear } from './ciudad/trozos.js';
 import { barra } from './interfaz/menu.js';
 import { dibujarMinimapa } from './interfaz/minimapa.js';
 import { actualizarPanel } from './interfaz/panel.js';
@@ -31,10 +32,14 @@ import { LIVIANO, MINIMO, soltarCopia, tactil } from './nucleo/aparato.js';
 import { anotar } from './nucleo/cuerpos.js';
 import { ajustar, cam, cielo, lienzo, renderizador, escena, sol } from './nucleo/escena.js';
 import { jugador, teclas, partida } from './nucleo/estado.js';
+import { medirRitmo, pasosDe, ritmo } from './nucleo/ritmo.js';
 import { techo } from './nucleo/solidos.js';
 import { $, mezclar, PI } from './nucleo/utilidades.js';
 import { animar, correrOtro, crearPersona } from './personajes/animacion.js';
 import { ELENCO } from './personajes/elenco.js';
+import { cargarEsculpido } from './personajes/esculpido.js';
+import { molde } from './personajes/modelo.js';
+import { genteLejana } from './personajes/persona.js';
 import { armarSonido } from './tocata/sonido.js';
 import { crearTocata } from './tocata/tocata.js';
 import { moverTrafico, nuevoTrafico, trafico } from './transito/autos.js';
@@ -81,16 +86,15 @@ let cuadrosLentos = 0;
 
 function ciclo(t) {
   requestAnimationFrame(ciclo);
-  const dt = Math.min(0.05, (t - tiempoAnterior) / 1000);
   const real = (t - tiempoAnterior) / 1000;
   tiempoAnterior = t;
   cuadro++;
-  paso(dt, t);
-  if (cuadro % 2) {
+  paso(real, t);
+  if (cuadro % ritmo.cada === 0) {
     renderizador.shadowMap.needsUpdate = true;
   }
 
-  /* las sombras se rehacen cuadro por medio */ if (partida.noche?.on) {
+  /* las sombras no se rehacen en todos los cuadros */ if (partida.noche?.on) {
     partida.noche.dibujar(
       t / 1000,
       jugador.modo === 'inicio' ? 20 : jugador.x,
@@ -101,7 +105,9 @@ function ciclo(t) {
     renderizador.render(escena, cam);
   }
 
-  if (jugador.modo === 'juego' && !document.hidden) {
+  if (jugador.modo === 'juego' && !document.hidden && LIVIANO) {
+    medirRitmo(real);
+  } else if (jugador.modo === 'juego' && !document.hidden) {
     cuadrosLentos = mezclar(cuadrosLentos, Math.min(real, 0.2), 0.04);
     /* si va lento, baja la nitidez de a poco hasta que corra bien */ if (
       cuadro % 75 === 0 &&
@@ -115,7 +121,8 @@ function ciclo(t) {
   }
 }
 
-function paso(dt, t) {
+function paso(demora, t) {
+  const { n, dt } = pasosDe(demora);
   const fx = jugador.modo === 'inicio' ? 0 : jugador.x;
   const fz = jugador.modo === 'inicio' ? 20 : jugador.z;
   cielo.material.uniforms.t.value = t / 1000;
@@ -127,7 +134,7 @@ function paso(dt, t) {
     return;
   }
 
-  construirEdificios(fx, fz, 7);
+  construirEdificios(fx, fz, LIVIANO ? 4 : 7);
   actualizarSuelo(fx, fz);
   actualizarBrava(fx, fz);
   actualizarLejania(fx, fz);
@@ -139,10 +146,13 @@ function paso(dt, t) {
     portada(t);
     adornos();
     siluetas();
-    partida.mision?.mundo(dt, t / 1000);
+    partida.mision?.mundo(n * dt, t / 1000);
   } else {
-    const para = !$('#modal').hidden || partida.mision.pausa;
-    if (!para) {
+    for (let i = 0; i < n; i++) {
+      if (!$('#modal').hidden || partida.mision.pausa) {
+        break;
+      }
+
       if (jugador.auto) {
         manejar(jugador.auto, dt);
       } else {
@@ -159,7 +169,7 @@ function paso(dt, t) {
       partida.mision.mundo(dt, t / 1000);
     }
 
-    camara(dt);
+    camara(n * dt);
     if (cuadro % 3 === 0) {
       jugador.linea = partida.mision.linea();
       dibujarMinimapa();
@@ -169,13 +179,17 @@ function paso(dt, t) {
       actualizarPanel();
     }
 
-    if (partida.tAviso > 0 && (partida.tAviso -= dt) <= 0) {
+    if (partida.tAviso > 0 && (partida.tAviso -= n * dt) <= 0) {
       $('#aviso').hidden = true;
     }
   }
 
+  if (LIVIANO && jugador.modo === 'juego') {
+    genteLejana(ritmo.lejos);
+  }
+
   cielo.position.copy(cam.position);
-  const g = 190 / 2048;
+  const g = (2 * sol.shadow.camera.right) / sol.shadow.mapSize.x;
   const sx = Math.round(fx / g / 8) * g * 8;
   const sz = Math.round(fz / g / 8) * g * 8;
   const y = jugador.modo === 'inicio' ? 15 : jugador.y;
@@ -305,16 +319,22 @@ function aligerarMallas() {
   }
 }
 
-function crearElenco() {
-  ELENCO.forEach(e => {
-    e.p = crearPersona(1, e.o);
+async function crearElenco() {
+  for (const e of ELENCO) {
+    const malla = e.malla && (await cargarEsculpido(e.malla).catch(console.warn));
+    e.p = crearPersona(1, malla ? { malla } : e.o);
     e.p.g.visible = false;
-  });
+  }
+
   fotos();
   tomar(partida.quien);
 }
 
 function crearGente() {
+  if (LIVIANO) {
+    molde.finura = 0.62; // los demás se ven de más lejos que el protagonista
+  }
+
   for (let i = 0; i < (MINIMO ? 8 : LIVIANO ? 12 : 26); i++) {
     peatones.push(crearPersona(i + 2));
   }
@@ -365,9 +385,13 @@ async function arrancar() {
   quitarLejanas(escena);
   anotarSolidos();
   await crearFondo(escena, renderizador.capabilities.getMaxAnisotropy());
+  if (LIVIANO) {
+    trocear(escena);
+  }
+
   crearAdornos();
   prepararZonas(escena);
-  crearElenco();
+  await crearElenco();
   ponerHora();
   if (LIVIANO) {
     aligerarMallas();

@@ -1,5 +1,9 @@
 // Pieza: junta volúmenes simples de colores en una sola malla.
+import { LIVIANO } from './aparato.js';
 import { THREE } from './motor3d.js';
+
+// en el teléfono, las formas redondas llevan menos lados
+const lados = n => (LIVIANO && n > 7 ? Math.max(7, Math.round(n * 0.65)) : n);
 
 export class Pieza {
   constructor() {
@@ -33,10 +37,10 @@ export class Pieza {
     return this.add(new THREE.BoxGeometry(w, h, d), c, x, y + h / 2, z, ry, rx, rz);
   }
   cil(a, b, h, x, y, z, c, s = 12) {
-    return this.add(new THREE.CylinderGeometry(a, b, h, s), c, x, y + h / 2, z);
+    return this.add(new THREE.CylinderGeometry(a, b, h, lados(s)), c, x, y + h / 2, z);
   }
   esf(r, x, y, z, c, sy = 1, s = 14) {
-    return this.add(new THREE.SphereGeometry(r, s, 10).scale(1, sy, 1), c, x, y, z);
+    return this.add(new THREE.SphereGeometry(r, lados(s), lados(10)).scale(1, sy, 1), c, x, y, z);
   }
   dos(w, h, d, x, y, z, c) {
     const s = new THREE.Shape([

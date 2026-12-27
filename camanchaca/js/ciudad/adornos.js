@@ -1,5 +1,5 @@
 // Árboles, palmeras, faroles y autos estacionados alrededor del jugador.
-import { tactil } from '../nucleo/aparato.js';
+import { LIVIANO, tactil } from '../nucleo/aparato.js';
 import { cabe, circulo, tapado, vaciar } from '../nucleo/cuerpos.js';
 import { cam, escena } from '../nucleo/escena.js';
 import { jugador } from '../nucleo/estado.js';
@@ -18,6 +18,9 @@ import { calleCerca, callesEn, cebraCerca, enCalle } from './calles.js';
 import { ciudad } from './datos.js';
 import { altura } from './relieve.js';
 
+// hasta dónde se ponen los árboles y los faroles
+const VERDOR = LIVIANO ? 270 : 480;
+const LUZ = LIVIANO ? 230 : 420;
 export let estac = [];
 const inst = {};
 
@@ -147,20 +150,20 @@ export function adornos() {
   };
 
   for (const [x, z] of ciudad.arboles) {
-    if (Math.abs(x - jugador.x) < 480 && Math.abs(z - jugador.z) < 480) {
+    if (Math.abs(x - jugador.x) < VERDOR && Math.abs(z - jugador.z) < VERDOR) {
       const r = azar(x + z * 3);
       ponC(r < 0.6 ? 'palma' : 'arb', x, z, r * 6, r < 0.6 ? 0.7 + r * 0.6 : r * 0.8);
     }
   }
 
   for (const [x, z, k, e] of VERDE) {
-    if (Math.abs(x - jugador.x) < 480 && Math.abs(z - jugador.z) < 480) {
+    if (Math.abs(x - jugador.x) < VERDOR && Math.abs(z - jugador.z) < VERDOR) {
       ponC(k, x, z, azar(x) * 6, e);
     }
   }
 
   for (const [x, z, k] of FAROLES) {
-    if (Math.abs(x - jugador.x) < 420 && Math.abs(z - jugador.z) < 420) {
+    if (Math.abs(x - jugador.x) < LUZ && Math.abs(z - jugador.z) < LUZ) {
       ponC(k ? 'farol2' : 'farol', x, z, 0);
       ponC(k ? 'globo2' : 'globo', x, z, 0);
     }

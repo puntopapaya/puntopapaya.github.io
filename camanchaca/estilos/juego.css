@@ -1057,6 +1057,7 @@ td:first-child {
     border-radius: 50%;
     font-size: 13.8px;
     text-shadow: none;
+    touch-action: none;
   }
   #bot [data-k="Space"] {
     right: 0;
@@ -1081,6 +1082,11 @@ td:first-child {
   #bot .late {
     background: var(--sol);
     color: var(--n);
+  }
+  #bot button.sin-aire {
+    background: #c2281c;
+    border-color: #ff8a7a;
+    color: #fff;
   }
 }
 @media (pointer: coarse) and (max-height: 480px) {

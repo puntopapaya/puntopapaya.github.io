@@ -1,4 +1,5 @@
 // Crea una persona lista para moverse.
+import { cam } from '../nucleo/escena.js';
 import { azar, THREE } from '../nucleo/motor3d.js';
 import { PI } from '../nucleo/utilidades.js';
 import { ekeko } from './ekeko.js';
@@ -6,6 +7,7 @@ import { mC, mP } from './materiales.js';
 import { INDICE_HUESO, HUESOS } from './modelo.js';
 import { gente } from './vecinos.js';
 
+const OCULTA = 31; // capa que ninguna cámara mira
 const gS = new THREE.CircleGeometry(1, 20).rotateX(-PI / 2);
 
 const mS = (() => {
@@ -30,8 +32,20 @@ const mS = (() => {
   });
 })();
 
+const todas = [];
+
+/** En el teléfono, la gente lejana va sin contorno y la muy lejana no se dibuja. */
+export function genteLejana(k) {
+  for (const { piel, borde } of todas) {
+    const m = piel.matrixWorld.elements;
+    const d = Math.hypot(m[12] - cam.position.x, m[14] - cam.position.z);
+    piel.layers.set(d < 130 * k ? 0 : OCULTA);
+    borde.layers.set(d < 16 * k ? 0 : OCULTA);
+  }
+}
+
 export function crearPersona(escena, id, prota, o) {
-  const { p, esc, ancho = 1, cabeza = 1.04 } = o?.ekeko ? ekeko() : gente(id, o);
+  const { p, esc, ancho = 1, cabeza = 1.04 } = o?.malla ? { p: null, esc: 1, cabeza: 1.1 } : o?.ekeko ? ekeko() : gente(id, o);
   const h = HUESOS.map(() => new THREE.Bone());
   const g = new THREE.Group();
   HUESOS.forEach(([, f, x, y, z], i) => {
@@ -42,7 +56,7 @@ export function crearPersona(escena, id, prota, o) {
     }
   });
   g.rotation.order = 'YXZ';
-  const geo = p.geo();
+  const geo = o?.malla || p.geo();
   const rig = new THREE.Group();
   rig.add(h[0]);
   rig.scale.set(esc * ancho, esc, esc * ancho);
@@ -75,6 +89,7 @@ export function crearPersona(escena, id, prota, o) {
 
   h[INDICE_HUESO.cabeza].scale.setScalar(cabeza);
   escena.add(g);
+  todas.push({ piel: piezas[0], borde: piezas[1] });
   const b = n => h[INDICE_HUESO[n]];
   return {
     g,

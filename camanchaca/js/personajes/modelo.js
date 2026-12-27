@@ -19,6 +19,10 @@ export const HUESOS = [
 
 export const INDICE_HUESO = Object.fromEntries(HUESOS.map((h, i) => [h[0], i]));
 
+// finura de las formas redondas: 1 es la completa
+export const molde = { finura: 1 };
+const lados = n => Math.max(6, Math.round(n * molde.finura));
+
 export class Cuerpo {
   constructor() {
     this.P = [];
@@ -55,7 +59,7 @@ export class Cuerpo {
   }
   esf(r, x, y, z, c, w, s = [1, 1, 1], rot = [0, 0, 0], n = 12) {
     return this.add(
-      new THREE.SphereGeometry(r, n, Math.round(n * 0.75))
+      new THREE.SphereGeometry(r, lados(n), Math.max(5, Math.round(n * 0.75 * molde.finura)))
         .scale(...s)
         .rotateX(rot[0])
         .rotateY(rot[1])
@@ -74,7 +78,7 @@ export class Cuerpo {
   }
   cil(r0, r1, h, x, y, z, c, w, rot = [0, 0, 0], n = 10) {
     return this.add(
-      new THREE.CylinderGeometry(r0, r1, h, n)
+      new THREE.CylinderGeometry(r0, r1, h, lados(n))
         .rotateX(rot[0])
         .rotateY(rot[1])
         .rotateZ(rot[2])
@@ -85,6 +89,7 @@ export class Cuerpo {
   }
   // manga continua: anillos [x, y, z, radio x, radio z]
   tubo(L, c, w, n = 12) {
+    n = lados(n);
     const P = [];
     const I = [];
     for (const [x, y, z, a, b] of L) {

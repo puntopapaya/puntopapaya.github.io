@@ -16,7 +16,7 @@ try {
 
 // si la vez anterior se cerró de golpe, esta vez se carga todavía más liviana
 export const MINIMO = LIVIANO && caidas > 0;
-export const RADIO = !LIVIANO ? 1e9 : MINIMO ? 550 : 900;
+export const RADIO = !LIVIANO ? 1e9 : MINIMO ? 550 : 700;
 
 if (LIVIANO) {
   const pon = v => {

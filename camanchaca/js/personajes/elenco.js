@@ -19,8 +19,11 @@ const carrion = (guantes, pant, cinto) => ({
 });
 
 export const ELENCO = [
-  // como se ven al jugar
-  { o: { ropa: '#b3372e', pant: '#2b3a52', larga: 1, gorro: 'jockey', cap: '#1c1f22', cap2: '#8e2a23' } },
+  // como se ven al jugar; malla: modelo hecho en Blender (si no carga, se usa el de `o`)
+  {
+    malla: 'ladron',
+    o: { ropa: '#b3372e', pant: '#2b3a52', larga: 1, gorro: 'jockey', cap: '#1c1f22', cap2: '#8e2a23' },
+  },
   { o: { ekeko: 1 } },
   {
     o: {

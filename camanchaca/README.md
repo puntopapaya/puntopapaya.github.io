@@ -20,7 +20,7 @@ Después se abre `http://localhost:8000`. Con `?liviano` al final de la direcci�
 | --- | --- |
 | `index.html` | Página, menús y textos |
 | `estilos/` | Apariencia de los menús y del panel |
-| `datos/` | Calles y casas, relieve, foto satelital y fotos de fondo |
+| `datos/` | Calles y casas, relieve, foto satelital, fotos de fondo y personajes de Blender |
 | `ilustraciones/` | Retratos para elegir personaje |
 | `musica/` | Canciones de Lokos de Aka |
 | `js/` | Código del juego |
@@ -58,6 +58,14 @@ Por ahora está abierto solo el recorrido de la misión: Plaza Prat, Paseo Baque
 Para abrir otra calle principal se agrega su nombre a `CALLES_ACTIVAS`, en `js/ciudad/recorrido.js`. Ahí mismo se cambia cuántos metros se ven a cada lado.
 
 Detrás de las cuadras abiertas hay fotos de los edificios que quedaron cerrados (`datos/fondo/`), para que la ciudad no se vea cortada. Los tramos donde pasa una calle activada se quitan solos.
+
+## En el teléfono
+
+La versión liviana usa formas con menos lados, sombras más acotadas y gente lejana sin contorno. Además parte las zonas grandes en trozos (`js/ciudad/trozos.js`) para dibujar solo lo que se ve. Si aun así va lento, `js/nucleo/ritmo.js` baja el detalle por niveles.
+
+## Personajes de Blender
+
+El Ladrón está modelado en Blender. Su malla (`datos/personajes/ladron.bin`) usa el mismo esqueleto que los demás, por eso comparte sus animaciones. La carga `js/personajes/esculpido.js`, y en `elenco.js` se indica quién la usa.
 
 ## Para probar
 

@@ -194,7 +194,8 @@ lienzo.addEventListener(
 
   document.querySelectorAll('#bot button').forEach(b => {
     if (b.dataset.k === 'ShiftLeft') {
-      b.onclick = () => {
+      // al tocar, no al hacer clic: con el otro dedo en la palanca, el iPhone no avisa el clic
+      b.onpointerdown = () => {
         teclas.ShiftLeft = teclas.ShiftLeft ? 0 : 1;
         b.setAttribute('aria-pressed', !!teclas.ShiftLeft);
       };
@@ -211,6 +212,6 @@ lienzo.addEventListener(
       accion(b.dataset.k);
     };
 
-    b.onpointerup = b.onpointerleave = () => (teclas[b.dataset.k] = 0);
+    b.onpointerup = b.onpointerleave = b.onpointercancel = () => (teclas[b.dataset.k] = 0);
   });
 }
