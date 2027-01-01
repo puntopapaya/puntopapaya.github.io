@@ -189,6 +189,26 @@ footer nav a{padding:10px 0;font-weight:600;text-underline-offset:5px}
 .pista,.frente{z-index:2}
 .frente{position:absolute;right:var(--g);bottom:14px;min-height:44px;padding:0 14px;font-size:15px}
 @media(max-width:899px){.frente{left:50%;right:auto;translate:-50% 0}}
+/* Datos y pago */
+.pedido{width:min(760px,100vw);max-width:none;max-height:100dvh;margin:auto;border:3px solid var(--negro);padding:0;background:#fff;color:var(--negro);overflow:auto}
+.pedido::backdrop{background:rgba(11,11,11,.6)}
+.pedido[open]{animation:sube .32s cubic-bezier(.3,1.3,.5,1)}
+@keyframes sube{from{translate:0 24px;opacity:0}}
+.pedido form{padding:clamp(18px,3.4vw,34px);display:grid;gap:15px}
+.cima{display:flex;justify-content:space-between;align-items:start;gap:16px}.pedido h2{font-size:clamp(34px,6vw,50px);font-stretch:65%}
+.cerrar{background:var(--cian);flex:none}.res{font-weight:700}
+.pedido label{display:grid;gap:5px;font-weight:700;min-width:0}.pedido small{font-weight:500;font-size:14px;color:#4a4a4a}
+.pedido .dos{display:grid;gap:15px;grid-template-columns:minmax(0,1fr)}
+.pedido input:not([type=radio],[type=hidden],.oculto),.pedido select{font:600 17px/1.3 "Hanken Grotesk",sans-serif;color:inherit;width:100%;min-width:0;min-height:50px;padding:9px 12px;border:2px solid var(--negro);border-radius:0;background:#fff}
+.pedido input[type=file]{font-size:15px;padding:7px 8px}.pedido input::file-selector-button{font:700 15px "Hanken Grotesk";border:0;background:var(--amarillo);padding:7px 10px;margin-right:10px}
+.grupo{display:grid;gap:5px}.ops{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--negro)}
+.pedido .op{display:grid;place-items:center;min-height:48px;cursor:pointer;position:relative}.op+.op{border-left:2px solid var(--negro)}.op input{position:absolute;opacity:0;width:1px;height:1px}
+.op:has(:checked){background:var(--cian)}.op:has(:focus-visible){outline:3px solid var(--azul);outline-offset:2px}
+.extra{display:grid;gap:15px;background:#f2f2ee;padding:14px}
+.pedido .malo{border-color:#c8102e!important;background:#fff3f3!important}.error{color:#b00d27;font-weight:700}
+button.pagar{width:100%;font:inherit;cursor:pointer}
+@media(min-width:600px){.pedido .dos{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:599px){.pedido{border:0;min-height:100dvh}}
 /* Movimiento: siempre corto y suave */
 h1 span,h2 span,.barras i{display:inline-block}
 .barras i{display:block}
@@ -241,7 +261,7 @@ details[open] p{animation:baja .28s ease-out}
   <div class="paso p3">
     <h3><i>3</i>Paga y la hacemos</h3>
     <a class="pagar" id="pagar" data-pedir href="#"></a>
-    <p class="nota">Después de pagar nos dejas tus datos y tu logo. No fabricamos nada hasta que apruebes la imagen final. Lista en 7 días hábiles, envío por pagar.</p>
+    <p class="nota">Dejas tus datos, pagas con Mercado Pago y listo. La hacemos tal como la ves aquí, lista en 7 días hábiles desde el pago. Envío por pagar.</p>
     <a class="antes" id="antes" href="#" target="_blank" rel="noopener" hidden>Prefiero escribirles antes de pagar</a>
   </div>
 </section>
@@ -270,14 +290,33 @@ details[open] p{animation:baja .28s ease-out}
   <div class="lista">
     <details><summary>¿Qué archivo de logo mando?</summary><p>Lo mejor es un vector: AI, SVG, EPS o PDF. Si solo tienes un PNG grande, también lo revisamos.</p></details>
     <details><summary>¿Lleva su marca?</summary><p>No. Va solo tu logo o tu nombre.</p></details>
-    <details><summary>¿Cómo la hacen y cuánto se demora?</summary><p>Se arma a mano en acrílico, trovicel y vinilo. Está lista en 7 días hábiles desde que apruebas la imagen y está pagada. Te damos boleta o factura.</p></details>
+    <details><summary>¿Cómo la hacen y cuánto se demora?</summary><p>Se arma a mano en acrílico, trovicel y vinilo. Está lista en 7 días hábiles desde que la pagas y nos llega tu logo. Te damos boleta o factura.</p></details>
     <details><summary>¿Con qué se escribe?</summary><p>Con plumón de pizarra sobre el acrílico. Se borra y queda lista para la toma siguiente.</p></details>
     <details><summary>¿Cuánto sale el envío?</summary><p>Lo cobra la empresa de transporte cuando recibes, según tu dirección. No está incluido en el precio.</p></details>
-    <details><summary>¿Se puede devolver?</summary><p>Como se fabrica con tu logo, no tiene cambio ni devolución por arrepentimiento. Si llega con una falla o distinta a lo que aprobaste, respondemos.</p></details>
+    <details><summary>¿Se puede devolver?</summary><p>Como se fabrica con tu logo, no tiene cambio ni devolución por arrepentimiento. Si llega con una falla o distinta a lo que pediste, respondemos.</p></details>
     <details><summary>¿Hacen varias para un equipo o una escuela?</summary><p>Sí. Escríbenos cuántas necesitas y la fecha, y te decimos si alcanzamos.</p></details>
   </div>
 </section>
 </main>
+
+<dialog class="pedido" id="pedido" aria-labelledby="pedt">
+<form id="fp" method="post" action="https://formsubmit.co/hola@puntopapaya.com" enctype="multipart/form-data" novalidate>
+  <div class="cima"><h2 id="pedt">¿A dónde la mandamos?</h2><button type="button" class="btn cerrar" id="cerrar">Volver</button></div>
+  <p class="res" id="res"></p>
+  <input type="hidden" name="_subject" id="asunto"><input type="hidden" name="_next" id="sigue"><input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="false"><input type="text" name="_honey" class="oculto" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <input type="hidden" name="Claqueta" id="cualq"><input type="hidden" name="Pago" value="Sin confirmar. Revisar en Mercado Pago antes de fabricar">
+  <div class="dos"><label>Nombre<input name="Nombre" autocomplete="given-name" required></label><label>Apellido<input name="Apellido" autocomplete="family-name" required></label></div>
+  <div class="dos"><label>Correo<input name="email" type="email" inputmode="email" autocomplete="email" required></label><label>Teléfono<input name="Teléfono" type="tel" inputmode="tel" autocomplete="tel" placeholder="+56 9 1234 5678" required></label></div>
+  <label>Dirección de envío<input name="Dirección" autocomplete="street-address" placeholder="Calle, número y depto" required></label>
+  <div class="dos"><label>Comuna<input name="Comuna" autocomplete="address-level2" required></label><label>Región<select name="Región" required><option value="">Elige una</option><option>Arica y Parinacota</option><option>Tarapacá</option><option>Antofagasta</option><option>Atacama</option><option>Coquimbo</option><option>Valparaíso</option><option>Metropolitana</option><option>O'Higgins</option><option>Maule</option><option>Ñuble</option><option>Biobío</option><option>La Araucanía</option><option>Los Ríos</option><option>Los Lagos</option><option>Aysén</option><option>Magallanes</option></select></label></div>
+  <div class="dos"><label><span>Productora <small>(si tienes)</small></span><input name="Productora" id="prodp" autocomplete="organization"></label><label><span>Tu logo <small>(o lo mandas después)</small></span><input name="attachment" id="logop" type="file" accept="image/*,.pdf,.ai,.eps,.svg"></label></div>
+  <div class="grupo"><b class="et" id="docq">¿Necesitas boleta o factura?</b><div class="ops" role="group" aria-labelledby="docq"><label class="op"><input type="radio" name="Documento" value="Boleta">Boleta</label><label class="op"><input type="radio" name="Documento" value="Factura">Factura</label></div></div>
+  <div class="extra" id="extra" hidden><div class="dos"><label>Razón social<input name="Razón social"></label><label>RUT de la empresa<input name="RUT" id="rutp" placeholder="76.123.456-0" autocomplete="off"></label></div><div class="dos"><label>Giro<input name="Giro"></label><label>Dirección de facturación<input name="Dirección de facturación"></label></div></div>
+  <p class="error" id="errp" role="alert" hidden></p>
+  <button class="pagar" id="irpago"></button>
+  <p class="nota">El pago es en Mercado Pago. Usamos tus datos solo para este pedido. <a id="ayudap" target="_blank" rel="noopener">¿Algún problema? Escríbenos</a></p>
+</form>
+</dialog>
 
 <footer>
   <a class="marca" href="/" aria-label="Ir a Punto Papaya"><svg viewBox="0 0 1000 208.5" aria-hidden="true"><path fill="#FD8611" fill-rule="evenodd" d="M97.9 202.0C63.1 199.5 32.7 179.5 17.0 148.6C5.6 126.2 3.3 100.0 10.7 75.7C13.6 66.2 18.7 55.8 24.6 47.6C31.8 37.5 42.3 27.7 52.8 21.2C72.9 8.8 96.7 4.2 120.3 8.0C152.1 13.2 179.8 34.5 193.2 64.1C199.5 77.9 202.2 91.8 201.7 107.4C201.3 121.7 198.3 134.4 192.1 147.0C180.1 171.8 158.6 190.1 131.9 198.1C127.5 199.5 121.5 200.7 116.3 201.4C112.5 201.9 101.4 202.2 97.9 202.0Z M212.4 201.5C211.9 201.2 211.0 200.3 210.5 199.6C208.8 196.9 208.1 202.1 223.6 104.1C231.4 54.9 238.0 14.1 238.2 13.4C239.1 10.9 240.9 8.6 243.0 7.5L244.3 6.8 L273.5 6.8C294.6 6.9 303.9 7.0 306.7 7.3C318.1 8.4 325.6 10.5 332.3 14.5C335.2 16.3 340.0 20.8 341.9 23.7C349.3 34.8 351.4 51.4 348.3 75.8C343.9 111.1 334.1 134.6 318.5 147.1C307.6 155.9 294.3 160.1 275.3 160.7C270.2 160.9 269.5 161.0 268.0 161.7C264.5 163.3 263.2 166.0 261.9 173.9C258.3 195.8 258.5 195.0 257.5 197.0C257.0 198.0 256.0 199.4 255.4 200.0C253.0 202.2 253.9 202.2 232.6 202.2C214.1 202.2 213.4 202.1 212.4 201.5Z M339.2 201.7C338.6 201.4 337.7 200.9 337.3 200.5C335.3 198.6 334.1 194.2 334.7 190.7C335.1 187.7 389.9 15.5 391.1 13.2C392.3 10.9 394.3 8.9 396.4 7.7L398.1 6.8 L429.6 6.8C446.9 6.8 461.5 6.9 461.9 7.1C463.9 7.6 466.1 10.3 466.9 13.2C467.2 14.1 467.4 38.4 467.6 101.5C467.9 197.4 468.1 190.8 466.0 195.1C464.7 197.7 462.3 200.3 460.2 201.3L458.6 202.2 L441.4 202.2C425.3 202.1 424.1 202.1 422.9 201.6C421.3 200.8 420.1 199.5 419.2 197.6C418.6 196.2 418.5 195.1 418.3 191.2C418.1 186.6 418.1 186.3 417.1 184.3C415.9 181.9 414.5 180.5 412.6 180.0C411.8 179.7 408.1 179.6 401.7 179.6C390.6 179.6 390.1 179.7 387.4 182.1C385.1 184.1 383.9 186.2 382.4 190.6C380.2 196.9 378.4 199.5 375.0 201.2L373.1 202.2 L356.7 202.1C342.7 202.1 340.1 202.1 339.2 201.7Z M477.5 201.5C477.0 201.2 476.1 200.3 475.6 199.6C473.9 196.9 473.2 202.1 488.7 104.1C496.5 54.9 503.1 14.1 503.3 13.4C504.2 10.9 506.0 8.6 508.1 7.5L509.4 6.8 L538.6 6.8C559.7 6.9 569.0 7.0 571.8 7.3C583.2 8.4 590.7 10.5 597.4 14.5C600.3 16.3 605.1 20.8 607.0 23.7C614.4 34.8 616.5 51.4 613.4 75.8C609.0 111.1 599.2 134.6 583.6 147.1C572.7 155.9 559.4 160.1 540.4 160.7C535.3 160.9 534.6 161.0 533.1 161.7C529.6 163.3 528.3 166.0 527.0 173.9C523.4 195.8 523.6 195.0 522.6 197.0C522.1 198.0 521.1 199.4 520.5 200.0C518.1 202.2 519.0 202.2 497.7 202.2C479.2 202.2 478.5 202.1 477.5 201.5Z M604.6 201.7C604.0 201.4 603.1 200.9 602.7 200.5C600.7 198.6 599.5 194.2 600.1 190.7C600.5 187.7 655.3 15.5 656.5 13.2C657.7 10.9 659.7 8.9 661.8 7.7L663.5 6.8 L695.0 6.8C712.3 6.8 726.9 6.9 727.4 7.1C729.3 7.6 731.5 10.3 732.3 13.2C732.6 14.1 732.8 38.4 733.0 101.5C733.4 197.4 733.5 190.8 731.4 195.1C730.1 197.7 727.7 200.3 725.6 201.3L724.0 202.2 L706.8 202.2C690.7 202.1 689.5 202.1 688.3 201.6C686.7 200.8 685.5 199.5 684.6 197.6C684.1 196.2 683.9 195.1 683.7 191.2C683.5 186.6 683.5 186.3 682.5 184.3C681.4 181.9 679.9 180.5 678.0 180.0C677.2 179.7 673.5 179.6 667.1 179.6C656.0 179.6 655.5 179.7 652.8 182.1C650.5 184.1 649.3 186.2 647.8 190.6C645.6 196.9 643.8 199.5 640.4 201.2L638.5 202.2 L622.1 202.1C608.2 202.1 605.5 202.1 604.6 201.7Z M773.7 201.6C772.0 200.7 770.8 198.2 770.8 195.6C770.8 193.9 778.1 145.9 779.1 141.4C779.4 140.0 778.3 132.4 770.6 79.4C761.0 13.0 761.3 15.4 762.9 12.1C764.0 10.0 765.8 8.1 767.2 7.4C768.1 7.1 772.1 7.0 788.9 7.0L809.6 7.0 L810.7 8.0C811.5 8.7 812.0 9.5 812.3 10.6C812.5 11.5 813.1 17.7 813.6 24.6C814.5 38.5 814.7 40.5 815.5 42.1C816.7 44.5 819.9 45.6 822.2 44.2C823.5 43.4 825.1 41.7 826.0 40.2C826.4 39.5 829.1 32.9 832.0 25.4C837.5 11.5 837.9 10.6 839.4 9.1C841.6 6.9 839.9 7.0 862.9 7.0L883.6 7.0 L884.6 7.9C886.2 9.2 886.8 10.9 886.8 13.8C886.8 15.8 886.6 16.8 886.1 18.1C885.7 19.1 872.6 47.0 857.0 80.3C841.5 113.5 828.6 141.2 828.4 141.9C828.2 142.6 826.2 154.6 824.0 168.6C821.9 182.6 819.9 194.7 819.6 195.6C819.0 197.7 817.4 200.0 815.9 201.1L814.6 202.0 L794.7 202.1C775.7 202.2 774.7 202.1 773.7 201.6Z M864.9 201.7C864.3 201.4 863.5 200.9 863.1 200.5C861.1 198.6 859.8 194.2 860.4 190.7C860.9 187.7 915.6 15.5 916.8 13.2C918.1 10.9 920.0 8.9 922.2 7.7L923.9 6.8 L955.3 6.8C972.6 6.8 987.2 6.9 987.7 7.1C989.7 7.6 991.8 10.3 992.7 13.2C992.9 14.1 993.1 38.4 993.3 101.5C993.7 197.4 993.8 190.8 991.7 195.1C990.5 197.7 988.0 200.3 985.9 201.3L984.3 202.2 L967.1 202.2C951.1 202.1 949.9 202.1 948.7 201.6C947.0 200.8 945.9 199.5 945.0 197.6C944.4 196.2 944.2 195.1 944.1 191.2C943.9 186.6 943.8 186.3 942.8 184.3C941.7 181.9 940.2 180.5 938.4 180.0C937.6 179.7 933.8 179.6 927.5 179.6C916.4 179.6 915.8 179.7 913.2 182.1C910.9 184.1 909.6 186.2 908.2 190.6C906.0 196.9 904.1 199.5 900.8 201.2L898.8 202.2 L882.4 202.1C868.5 202.1 865.9 202.1 864.9 201.7Z M414.1 127.3C417.6 125.5 420.7 120.8 421.7 115.8C422.0 114.2 422.5 104.7 423.3 87.4C423.9 73.2 424.4 61.1 424.4 60.6L424.3 59.7 L421.8 59.8L419.2 59.9 L411.4 88.0C404.8 112.3 403.7 116.5 403.6 118.6C403.5 125.8 408.6 130.0 414.1 127.3Z M679.5 127.3C683.0 125.5 686.2 120.8 687.1 115.8C687.4 114.2 687.9 104.7 688.7 87.4C689.3 73.2 689.8 61.1 689.8 60.6L689.8 59.7 L687.2 59.8L684.6 59.9 L676.8 88.0C670.2 112.3 669.1 116.5 669.0 118.6C668.9 125.8 674.0 130.0 679.5 127.3Z M939.9 127.3C943.3 125.5 946.5 120.8 947.4 115.8C947.7 114.2 948.3 104.7 949.0 87.4C949.6 73.2 950.1 61.1 950.1 60.6L950.1 59.7 L947.5 59.8L944.9 59.9 L937.2 88.0C930.5 112.3 929.4 116.5 929.4 118.6C929.2 125.8 934.3 130.0 939.9 127.3Z M282.8 106.5C288.9 104.9 292.7 100.7 295.2 92.8C297.3 86.4 298.6 77.5 298.4 72.0C298.2 67.3 297.6 65.5 295.4 63.4C293.1 61.0 290.9 60.4 284.7 60.2C281.9 60.1 280.0 60.1 280.0 60.3C280.0 60.4 278.4 71.0 276.4 83.7C274.4 96.4 272.7 106.9 272.7 107.0C272.7 107.1 274.4 107.1 276.5 107.1C279.2 107.1 280.9 106.9 282.8 106.5Z M547.9 106.5C554.0 104.9 557.8 100.7 560.3 92.8C562.4 86.4 563.7 77.5 563.5 72.0C563.3 67.3 562.7 65.5 560.5 63.4C558.2 61.0 556.0 60.4 549.8 60.2C547.0 60.1 545.1 60.1 545.1 60.3C545.1 60.4 543.5 71.0 541.5 83.7C539.5 96.4 537.8 106.9 537.8 107.0C537.8 107.1 539.5 107.1 541.6 107.1C544.3 107.1 546.0 106.9 547.9 106.5Z"/></svg></a>
@@ -356,8 +395,8 @@ document.querySelectorAll('#ficha button').forEach(function(b){b.onclick=functio
   clearTimeout(tf);tf=setTimeout(function(){foco=null;document.querySelectorAll('#ficha button').forEach(function(x){x.setAttribute('aria-pressed',false)});cara()},4200)}});
 $('nom').oninput=function(){nombre=this.value.trim();pinta();if(nombre)activar()};
 $('subir').onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();$('arch').click()}};
-$('arch').onchange=function(){var f=this.files[0];if(!f)return;this.value='';if(!/^image\//.test(f.type)){$('aviso').textContent='Ese archivo no se puede ver aquí. Usa un PNG, JPG o SVG, y el original nos lo mandas al pedir.';return}
-  var u=URL.createObjectURL(f),m=new Image();m.onload=function(){recorta(m,function(l){logoImg=l;tieneLogo=true;pinta();$('subir').textContent='Cambiar logo';$('aviso').textContent='Tu logo no sale de tu equipo hasta que nos lo mandes.';if(activa){if(tres)tres.frente();golpe()}else activar();if(innerWidth<900)$('set').scrollIntoView({block:'center',behavior:quieto?'auto':'smooth'})})};
+$('arch').onchange=function(){var f=this.files[0];if(!f)return;archivo=f;this.value='';if(!/^image\//.test(f.type)){$('aviso').textContent='Ese archivo no se puede ver aquí. Usa un PNG, JPG o SVG, y el original nos lo mandas al pedir.';return}
+  var u=URL.createObjectURL(f),m=new Image();m.onload=function(){recorta(m,function(l){logoImg=l;tieneLogo=true;pinta();$('subir').textContent='Cambiar logo';$('aviso').textContent='Tu logo no sale de tu equipo hasta que haces el pedido.';if(activa){if(tres)tres.frente();golpe()}else activar();if(innerWidth<900)$('set').scrollIntoView({block:'center',behavior:quieto?'auto':'smooth'})})};
   m.onerror=function(){$('aviso').textContent='No pudimos abrir esa imagen. Prueba con un PNG o un JPG.'};m.src=u};
 /* Recorta los bordes vacíos para que el logo llene su espacio */
 function recorta(m,listo){var w=m.naturalWidth||800,h=m.naturalHeight||400,k=Math.min(1,1200/Math.max(w,h));w=Math.round(w*k)||1;h=Math.round(h*k)||1;var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d',{willReadFrequently:true});x.drawImage(m,0,0,w,h);
@@ -390,8 +429,28 @@ function enlaces(){var v=VENTA.tallas[talla],p=/^https:\/\//.test(v.pago),q='una
   document.querySelectorAll('[data-t]').forEach(function(b){var s=b.dataset.t===talla;b.setAttribute('aria-pressed',s);var e=b.querySelector('.es');if(e)e.textContent=s?'Elegida':'Elegir'})}
 document.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){talla=b.dataset.t;enlaces();if(b.classList.contains('talla'))audio().then(function(){clac(b)})}});
 function clac(b){var v=b.querySelector('.vara');if(ac)suena(ac.currentTime+.17);if(quieto||!v.animate)return;var g=function(a,o,e){return {transform:'rotate('+a+'deg)',offset:o,easing:e||'linear'}};v.getAnimations().forEach(function(a){a.cancel()});v.animate([g(-13,0,'ease-out'),g(-17,.16,'ease-in'),g(0,.3),g(-1.2,.36),g(0,.42),g(0,.56,'cubic-bezier(.3,0,.2,1)'),g(-13,1)],{duration:580})}
-/* El pago se abre en otra pestaña y esta pasa al formulario de envío */
-document.querySelectorAll('[data-pedir]').forEach(function(a){a.addEventListener('click',function(){if(!VENTA.tallas[talla].pago)return;try{sessionStorage.setItem('papaya',JSON.stringify({nombre:nombre,logo:tieneLogo&&logoImg.src.length<2e6?logoImg.src:''}))}catch(e){}setTimeout(function(){location.href='gracias.html?t='+talla},500)})});
+/* Pedido: datos, correo y pago, todo seguido en la misma pestaña */
+var dlg=$('pedido'),fp=$('fp'),doc='',archivo=null;
+function abre(){var v=VENTA.tallas[talla];$('res').textContent='Claqueta '+v.nombre+', '+plata(v.precio)+', IVA incluido. Envío por pagar.';$('irpago').innerHTML='<b>Ir a pagar '+plata(v.precio)+'</b>';$('irpago').disabled=false;
+  if(archivo){try{var t=new DataTransfer();t.items.add(archivo);$('logop').files=t.files}catch(e){}}
+  if(nombre&&!$('prodp').value)$('prodp').value=nombre;$('ayudap').href=wsp('Hola, tengo un problema con mi pedido de claqueta '+v.nombre+'.');dlg.showModal()}
+$('cerrar').onclick=function(){dlg.close()};
+dlg.onclick=function(e){if(e.target===dlg)dlg.close()};
+fp.querySelectorAll('[name=Documento]').forEach(function(r){r.onclick=function(){if(doc===r.value){r.checked=false;doc=''}else doc=r.value;$('extra').hidden=doc!=='Factura'}});
+function rutOk(v){v=v.replace(/[^0-9kK]/g,'').toUpperCase();if(v.length<8)return false;var s=0,m=2;for(var i=v.length-2;i>=0;i--){s+=v[i]*m;m=m===7?2:m+1}var r=11-s%11;return v.slice(-1)===(r===11?'0':r===10?'K':String(r))}
+$('rutp').onblur=function(){var v=this.value.replace(/[^0-9kK]/g,'').toUpperCase();if(v.length>7)this.value=v.slice(0,-1).replace(/\B(?=(\d{3})+$)/g,'.')+'-'+v.slice(-1)};
+fp.onsubmit=function(e){fp.querySelectorAll('.malo').forEach(function(x){x.classList.remove('malo');x.removeAttribute('aria-invalid')});var l=[],mal=function(x,m){x.classList.add('malo');x.setAttribute('aria-invalid','true');l.push([x,m])},c=function(n){return fp.elements[n]};
+  fp.querySelectorAll('[required]').forEach(function(x){if(!x.value.trim())mal(x,'Falta '+x.closest('label').firstChild.textContent.trim().toLowerCase()+'.')});
+  if(c('email').value.trim()&&!/^\S+@\S+\.\S{2,}$/.test(c('email').value.trim()))mal(c('email'),'Revisa el correo.');
+  if(c('Teléfono').value.trim()&&c('Teléfono').value.replace(/\D/g,'').length<8)mal(c('Teléfono'),'Revisa el teléfono.');
+  if(doc==='Factura'){['Razón social','Giro','Dirección de facturación'].forEach(function(n){if(!c(n).value.trim())mal(c(n),'Faltan datos de la factura.')});if(!rutOk(c('RUT').value))mal(c('RUT'),'Revisa el RUT de la empresa.')}
+  var g=$('logop').files[0];if(g&&g.size>5e6)mal($('logop'),'El logo pesa más de 5 MB. Usa uno más liviano o mándalo después.');
+  $('errp').hidden=!l.length;if(l.length){e.preventDefault();$('errp').textContent=l.length>1?l[0][1]+' Hay '+l.length+' campos por revisar.':l[0][1];l[0][0].focus();return}
+  var v=VENTA.tallas[talla];$('cualq').value=v.nombre+', '+plata(v.precio);$('asunto').value='Pedido claqueta '+v.nombre+': '+c('Nombre').value.trim()+' '+c('Apellido').value.trim();$('sigue').value=v.pago;
+  $('irpago').innerHTML='<b>Abriendo el pago…</b>';setTimeout(function(){$('irpago').disabled=true},0)};
+fp.addEventListener('input',function(e){e.target.classList.remove('malo');e.target.removeAttribute('aria-invalid');if(!fp.querySelector('.malo'))$('errp').hidden=true});
+addEventListener('pageshow',function(e){if(e.persisted&&dlg.open)abre2()});function abre2(){dlg.close();abre()}
+document.querySelectorAll('[data-pedir]').forEach(function(a){a.addEventListener('click',function(e){if(!VENTA.tallas[talla].pago)return;e.preventDefault();abre()})});
 $('wa').href='https://wa.me/'+VENTA.whatsapp;
 pinta();if(document.fonts)document.fonts.ready.then(ajusta);addEventListener('resize',ajusta);
 
