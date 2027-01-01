@@ -194,7 +194,7 @@ footer nav a{padding:10px 0;font-weight:600;text-underline-offset:5px}
 .pedido::backdrop{background:rgba(11,11,11,.6)}
 .pedido[open]{animation:sube .32s cubic-bezier(.3,1.3,.5,1)}
 @keyframes sube{from{translate:0 24px;opacity:0}}
-.pedido form,.final{padding:clamp(18px,3.4vw,34px);display:grid;gap:15px}.pedido form[hidden],.final[hidden]{display:none}.final h2:focus{outline:0}.final>p:not(.res){margin-top:10px;font-size:18px}.amano{display:grid;gap:12px;margin-top:10px}.amano p{font-size:18px}.amano[hidden]{display:none}.envia{min-height:72px;display:grid;place-content:center;text-align:center;background:var(--verde);font-size:21px;font-weight:800;text-decoration:none;color:var(--negro)}
+.pedido form,.final{padding:clamp(18px,3.4vw,34px);display:grid;gap:15px}.pedido form[hidden],.final[hidden]{display:none}.final h2:focus{outline:0}.final>p:not(.res){margin-top:10px;font-size:18px}.transf,.transf>div{display:grid;gap:14px}.transf[hidden],.transf>div[hidden]{display:none}.transf .btn{width:100%;min-height:54px}.cuenta{white-space:pre-line;background:#f2f2ee;padding:14px;font-weight:600;overflow-wrap:anywhere}.amano{display:grid;gap:12px;margin-top:10px}.amano p{font-size:18px}.amano[hidden]{display:none}.envia{min-height:72px;display:grid;place-content:center;text-align:center;background:var(--verde);font-size:21px;font-weight:800;text-decoration:none;color:var(--negro)}
 .cima{display:flex;justify-content:space-between;align-items:start;gap:16px}.pedido h2{font-size:clamp(34px,6vw,50px);font-stretch:65%}
 .cerrar{background:var(--cian);flex:none}.res{font-weight:700}
 .pedido label{display:grid;gap:5px;font-weight:700;min-width:0}.pedido small{font-weight:500;font-size:14px;color:#4a4a4a}
@@ -261,7 +261,7 @@ details[open] p{animation:baja .28s ease-out}
   <div class="paso p3">
     <h3><i>3</i>Paga y la hacemos</h3>
     <a class="pagar" id="pagar" data-pedir href="#"></a>
-    <p class="nota">Dejas tus datos y tu logo, pagas con Mercado Pago y listo. La hacemos tal como la ves aquí, lista en 7 días hábiles desde el pago. Envío por pagar.</p>
+    <p class="nota">Dejas tus datos y tu logo, pagas y listo. La hacemos tal como la ves aquí, lista en 7 días hábiles desde el pago. Envío por pagar.</p>
     <a class="antes" id="antes" href="#" target="_blank" rel="noopener" hidden>Prefiero escribirles antes de pagar</a>
   </div>
 </section>
@@ -324,6 +324,16 @@ details[open] p{animation:baja .28s ease-out}
   </div>
   <p><b id="pasop"></b> Con eso empezamos a hacerla.</p>
   <a class="pagar" id="irmp" target="_blank" rel="noopener"></a>
+  <div class="transf" id="transf" hidden>
+    <button type="button" class="btn" id="vertr" aria-expanded="false">Prefiero transferir</button>
+    <div id="datostr" hidden>
+      <p class="cuenta" id="cuenta"></p>
+      <button type="button" class="btn" id="copiatr">Copiar datos</button>
+      <label><span>Comprobante <small>(imagen o PDF)</small></span><input id="comp" type="file" accept="image/*,.pdf"></label>
+      <button type="button" class="btn envia" id="mandacomp">Mandar comprobante</button>
+      <p id="avisotr" role="status"></p>
+    </div>
+  </div>
 </div>
 </dialog>
 
@@ -465,11 +475,16 @@ fp.onsubmit=function(e){fp.querySelectorAll('.malo').forEach(function(x){x.class
   $('mandaco').href='mailto:'+VENTA.correo+'?subject='+encodeURIComponent(asu)+'&body='+encodeURIComponent(t.join('\r\n'));
   $('conlogo').textContent=solo?'Solo aprieta enviar.':'Adjunta ahí mismo tu logo, en Illustrator (.ai) o PNG.';
   $('irmp').href=v.pago;$('irmp').innerHTML='<b>Pagar '+plata(v.precio)+'</b><span>Con Mercado Pago</span>';$('res2').textContent=$('res').textContent;
-  function fin(ok,f){$('amano').hidden=ok;$('fallo').hidden=!f;$('finalt').textContent=ok?'Nos llegó tu pedido':'Quedan dos pasos';$('pasop').textContent=ok?'Ahora paga.':'2. Paga.';$('irpago').disabled=false;$('irpago').innerHTML='<b>Continuar</b>';fp.hidden=true;$('final').hidden=false;dlg.scrollTop=0;$('finalt').focus()}
+  $('transf').hidden=true;function fin(ok,f){$('amano').hidden=ok;$('fallo').hidden=!f;$('finalt').textContent=ok?'Nos llegó tu pedido':'Quedan dos pasos';$('pasop').textContent=ok?'Ahora paga.':'2. Paga.';$('irpago').disabled=false;$('irpago').innerHTML='<b>Continuar</b>';fp.hidden=true;$('final').hidden=false;dlg.scrollTop=0;$('finalt').focus()}
   if(!VENTA.envio)return fin(false);
   $('irpago').disabled=true;$('irpago').innerHTML='<b>Mandando…</b>';
-  var lee=lg?new Promise(function(y,n){var x=new FileReader();x.onload=function(){y({nombre:lg.name,tipo:lg.type||'application/postscript',datos:String(x.result).split(',')[1]})};x.onerror=n;x.readAsDataURL(lg)}):Promise.resolve(null);
-  lee.then(function(a){return Promise.race([fetch(VENTA.envio,{method:'POST',body:JSON.stringify({asunto:asu,texto:base.slice(1).join('\n').trim(),claqueta:v.nombre+', '+plata(v.precio),correo:c('email').value.trim(),logo:a})}).then(function(x){return x.text()}),new Promise(function(_,n){setTimeout(n,30000)})])}).then(function(x){if(x!=='ok')throw 0;fin(true)}).catch(function(){fin(false,true)})};
+  (lg?lee(lg):Promise.resolve(null)).then(function(a){return Promise.race([fetch(VENTA.envio,{method:'POST',body:JSON.stringify({v:2,talla:talla,nombre:c('Nombre').value.trim()+' '+c('Apellido').value.trim(),asunto:asu,texto:base.slice(1).join('\n').trim(),claqueta:v.nombre+', '+plata(v.precio),correo:c('email').value.trim(),logo:a})}).then(function(x){return x.text()}),new Promise(function(_,n){setTimeout(n,30000)})])}).then(function(x){var o=JSON.parse(x);if(!o.ok)throw 0;orden=o;fin(true);$('finalt').textContent='Nos llegó tu pedido '+o.n;if(/^https:\/\/[a-z.]*mercadopago\.[a-z.]+\//.test(o.pagar||''))$('irmp').href=o.pagar;
+    $('transf').hidden=!o.transferencia;$('datostr').hidden=true;$('vertr').hidden=false;$('avisotr').textContent='';$('comp').value='';$('mandacomp').disabled=false;$('mandacomp').textContent='Mandar comprobante';if(o.transferencia)$('cuenta').textContent=o.transferencia+'\n\nMonto: '+plata(v.precio)+'\nAsunto: Pedido '+o.n}).catch(function(){fin(false,true)})};
+var orden=null;function lee(f){return new Promise(function(y,n){var x=new FileReader();x.onload=function(){y({nombre:f.name,tipo:f.type||'application/postscript',datos:String(x.result).split(',')[1]})};x.onerror=n;x.readAsDataURL(f)})}
+$('vertr').onclick=function(){$('datostr').hidden=false;this.hidden=true;$('cuenta').scrollIntoView({block:'center'})};
+$('copiatr').onclick=function(){var b=this;navigator.clipboard.writeText($('cuenta').textContent).then(function(){b.textContent='Copiado';setTimeout(function(){b.textContent='Copiar datos'},1800)}).catch(function(){getSelection().selectAllChildren($('cuenta'))})};
+$('mandacomp').onclick=function(){var b=this,f=$('comp').files[0],a=$('avisotr');if(!f){a.textContent='Falta elegir el comprobante.';return}if(!/\.(png|jpe?g|pdf|heic)$/i.test(f.name)||f.size>1e7){a.textContent='Tiene que ser una imagen o un PDF de hasta 10 MB.';return}
+  b.disabled=true;b.textContent='Mandando…';lee(f).then(function(x){return fetch(VENTA.envio,{method:'POST',body:JSON.stringify({tipo:'comprobante',n:orden.n,clave:orden.clave,archivo:x})})}).then(function(x){return x.text()}).then(function(x){if(x!=='ok')throw 0;b.textContent='Comprobante recibido';a.textContent='Lo revisamos y empezamos con tu claqueta.'}).catch(function(){b.disabled=false;b.textContent='Mandar comprobante';a.textContent='No se pudo mandar. Prueba de nuevo o mándalo a '+VENTA.correo+'.'})};
 $('cerrar2').onclick=function(){fp.hidden=false;$('final').hidden=true};
 fp.addEventListener('input',function(e){e.target.classList.remove('malo');e.target.removeAttribute('aria-invalid');if(!fp.querySelector('.malo'))$('errp').hidden=true});
 document.querySelectorAll('[data-pedir]').forEach(function(a){a.addEventListener('click',function(e){if(!VENTA.tallas[talla].pago)return;e.preventDefault();abre()})});
